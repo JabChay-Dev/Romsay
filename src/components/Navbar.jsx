@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Globe2, Menu, X } from 'lucide-react';
 
 export function Brand({ light = false }) {
-  return <a className={`brand ${light ? 'brand--light' : ''}`} href="#top" aria-label="Romsay home"><span className="brand-mark" aria-hidden="true">✽</span><span>romsay<span className="brand-dot">.</span></span></a>;
+  return <a className={`brand ${light ? 'brand--light' : ''}`} href="#top" aria-label="Romsay home"><span className="brand-mark" aria-hidden="true"></span><span>romsay<span className="brand-dot">.</span></span></a>;
 }
 const links = [['About', '#about'], ['Explore Features', '#features'], ['How It Works', '#how-it-works'], ['Find Support', '#support']];
 export default function Navbar() {
