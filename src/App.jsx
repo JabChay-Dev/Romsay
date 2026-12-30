@@ -7,7 +7,7 @@ import SupportBanner from './components/SupportBanner';
 import Footer from './components/Footer';
 
 const features = [
- { icon: MessageCircleHeart, title: 'AI Wellness Companion', label: 'A space to talk', description: 'A friendly space to talk things through, in Khmer or English. No judgment, just a listening ear.', variant: 'rose' },
+ { icon: MessageCircleHeart, title: 'Sora AI', label: 'A space to talk', description: 'A friendly space to talk things through, in Khmer or English. No judgment, just a listening ear.', variant: 'rose' },
  { icon: NotebookPen, title: 'Mood Tracker & Journal', label: 'Understand your feelings', description: 'Check in with yourself, put your thoughts into words, and notice how your days feel over time.', variant: 'peach' },
  { icon: Flower2, title: 'Relax & Recharge', label: 'Small moments for you', description: 'Take a gentle pause with breathing exercises, reflection prompts, and study-break timers.', variant: 'lilac' },
  { icon: HandHeart, title: 'Find Human Support', label: 'You are not alone', description: 'Explore mental health organizations and support services in Cambodia when you need a person to talk to.', variant: 'sage' },
