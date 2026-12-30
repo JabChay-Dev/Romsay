@@ -16,12 +16,9 @@ export default function SupportBanner() {
               When you need more than a moment of reflection, finding a trusted person or
               professional can make a difference.
             </p>
-            <a href="#support-note" className="button">
-              Explore Support Resources <ArrowUpRight size={17} />
+            <a href="/support" className="button">
+              Find Professional Support <ArrowUpRight size={17} />
             </a>
-            <p className="support-note" id="support-note">
-              Support resources are coming soon.
-            </p>
           </div>
           <SupportIllustration />
         </div>

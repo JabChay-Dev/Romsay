@@ -28,7 +28,8 @@ const features = [
   },
   {
     icon: HandHeart,
-    title: 'Find Human Support',
+    title: 'Find Professional Support',
+    href: '/support',
     label: 'You are not alone',
     description:
       'Explore mental health organizations and support services in Cambodia when you need a person to talk to.',
@@ -56,7 +57,7 @@ export default function Features() {
             </p>
           </div>
         </div>
-        <div className="features-grid">
+        <div className="features-grid" id="feature-cards">
           {features.map((feature, index) => (
             <FeatureCard {...feature} number={`0${index + 1}`} key={feature.title} />
           ))}

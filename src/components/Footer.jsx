@@ -13,13 +13,13 @@ export default function Footer() {
           </div>
           <div className="footer-links">
             <h3>EXPLORE</h3>
-            <a href="#about">About Romsay</a>
-            <a href="#features">Our Features</a>
-            <a href="#how-it-works">How It Works</a>
+            <a href="/#about">About Romsay</a>
+            <a href="/#features">Our Features</a>
+            <a href="/#how-it-works">How It Works</a>
           </div>
           <div className="footer-links">
             <h3>SUPPORT</h3>
-            <a href="#support">Find Support</a>
+            <a href="/support">Find Support</a>
             <span>Privacy & Safety</span>
             <span>Contact</span>
           </div>

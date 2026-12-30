@@ -4,10 +4,10 @@ import { ArrowUpRight, Globe2, Menu, X } from 'lucide-react';
 import Brand from './Brand';
 
 const links = [
-  ['About', '#about'],
-  ['Explore Features', '#features'],
-  ['How It Works', '#how-it-works'],
-  ['Find Support', '#support'],
+  ['About', '/#about'],
+  ['Explore Features', '/#features'],
+  ['How It Works', '/#how-it-works'],
+  ['Find Support', '/#feature-cards'],
 ];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -26,7 +26,7 @@ export default function Navbar() {
           <span className="language">
             <Globe2 size={16} /> English
           </span>
-          <a className="button button--small" href="#features">
+          <a className="button button--small" href="/#features">
             Explore Romsay <ArrowUpRight size={15} />
           </a>
         </div>
@@ -54,7 +54,7 @@ export default function Navbar() {
         <span className="language">
           <Globe2 size={16} /> English
         </span>
-        <a className="button" href="#features" onClick={() => setOpen(false)}>
+        <a className="button" href="/#features" onClick={() => setOpen(false)}>
           Explore Romsay <ArrowUpRight size={16} />
         </a>
       </nav>

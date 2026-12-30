@@ -5,19 +5,31 @@ import Features from './sections/Features';
 import Reminder from './sections/Reminder';
 import HowItWorks from './sections/HowItWorks';
 import SupportBanner from './sections/SupportBanner';
+import { lazy, Suspense } from 'react';
 import Footer from './components/Footer';
 
+const SupportDirectory = lazy(() => import('./sections/SupportDirectory'));
+
 export default function App() {
+  const support = /^\/support\/?$/.test(window.location.pathname);
   return (
     <>
       <Navbar />
       <main>
-        <Hero />
-        <Intro />
-        <Features />
-        <Reminder />
-        <HowItWorks />
-        <SupportBanner />
+        {support ? (
+          <Suspense fallback={<p role="status">Loading support directory…</p>}>
+            <SupportDirectory />
+          </Suspense>
+        ) : (
+          <>
+            <Hero />
+            <Intro />
+            <Features />
+            <Reminder />
+            <HowItWorks />
+            <SupportBanner />
+          </>
+        )}
       </main>
       <Footer />
     </>

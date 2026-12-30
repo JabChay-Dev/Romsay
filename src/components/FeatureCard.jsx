@@ -1,7 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
-export default function FeatureCard({ icon: Icon, title, description, label, variant, number }) {
+export default function FeatureCard({ icon: Icon, title, description, label, variant, number, href }) {
+  const Tag = href ? 'a' : 'article';
   return (
-    <article className={`feature-card feature-card--${variant}`}>
+    <Tag href={href} className={`feature-card feature-card--${variant}`}>
       <div className="card-top">
         <div className="feature-icon">
           <Icon size={25} strokeWidth={1.6} />
@@ -16,6 +17,6 @@ export default function FeatureCard({ icon: Icon, title, description, label, var
       <div className="card-arrow" aria-hidden="true">
         <ArrowUpRight size={18} />
       </div>
-    </article>
+    </Tag>
   );
 }
