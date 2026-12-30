@@ -1,13 +1,14 @@
+import HomeLink from './HomeLink';
 import { useState } from 'react';
 import { ArrowUpRight, Globe2, Menu, X } from 'lucide-react';
 
 import Brand from './Brand';
 
 const links = [
-  ['About', '/#about'],
-  ['Explore Features', '/#features'],
-  ['How It Works', '/#how-it-works'],
-  ['Find Support', '/#feature-cards'],
+  ['About', 'about'],
+  ['Explore Features', 'features'],
+  ['How It Works', 'how-it-works'],
+  ['Find Support', 'feature-cards'],
 ];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -16,19 +17,19 @@ export default function Navbar() {
       <div className="nav-wrap container">
         <Brand />
         <nav className="desktop-nav" aria-label="Main navigation">
-          {links.map(([label, href]) => (
-            <a key={href} href={href}>
+          {links.map(([label, section]) => (
+            <HomeLink key={section} section={section}>
               {label}
-            </a>
+            </HomeLink>
           ))}
         </nav>
         <div className="nav-actions">
           <span className="language">
             <Globe2 size={16} /> English
           </span>
-          <a className="button button--small" href="/#features">
+          <HomeLink className="button button--small" section="features">
             Explore Romsay <ArrowUpRight size={15} />
-          </a>
+          </HomeLink>
         </div>
         <button
           className="menu-toggle"
@@ -46,17 +47,25 @@ export default function Navbar() {
         aria-label="Mobile navigation"
         hidden={!open}
       >
-        {links.map(([label, href]) => (
-          <a key={href} href={href} onClick={() => setOpen(false)}>
+        {links.map(([label, section]) => (
+          <HomeLink
+            key={section}
+            section={section}
+            onClick={() => setOpen(false)}
+          >
             {label}
-          </a>
+          </HomeLink>
         ))}
         <span className="language">
           <Globe2 size={16} /> English
         </span>
-        <a className="button" href="/#features" onClick={() => setOpen(false)}>
+        <HomeLink
+          className="button"
+          section="features"
+          onClick={() => setOpen(false)}
+        >
           Explore Romsay <ArrowUpRight size={16} />
-        </a>
+        </HomeLink>
       </nav>
     </header>
   );

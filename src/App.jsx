@@ -1,3 +1,4 @@
+import { useHomeSection } from './components/HomeLink';
 import Navbar from './components/Navbar';
 import Hero from './sections/Hero';
 import Intro from './sections/Intro';
@@ -11,6 +12,7 @@ import Footer from './components/Footer';
 const SupportDirectory = lazy(() => import('./sections/SupportDirectory'));
 
 export default function App() {
+  useHomeSection();
   const support = /^\/support\/?$/.test(window.location.pathname);
   return (
     <>

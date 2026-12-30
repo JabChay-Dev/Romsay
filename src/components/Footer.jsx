@@ -1,3 +1,4 @@
+import HomeLink from './HomeLink';
 import Brand from './Brand';
 export default function Footer() {
   return (
@@ -13,9 +14,9 @@ export default function Footer() {
           </div>
           <div className="footer-links">
             <h3>EXPLORE</h3>
-            <a href="/#about">About Romsay</a>
-            <a href="/#features">Our Features</a>
-            <a href="/#how-it-works">How It Works</a>
+            <HomeLink section="about">About Romsay</HomeLink>
+            <HomeLink section="features">Our Features</HomeLink>
+            <HomeLink section="how-it-works">How It Works</HomeLink>
           </div>
           <div className="footer-links">
             <h3>SUPPORT</h3>

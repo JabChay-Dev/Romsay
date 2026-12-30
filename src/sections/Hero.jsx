@@ -1,3 +1,4 @@
+import HomeLink from '../components/HomeLink';
 import { ArrowDown, ArrowUpRight, Heart } from 'lucide-react';
 import { HeroIllustration } from '../components/Illustrations';
 export default function Hero() {
@@ -19,12 +20,12 @@ export default function Hero() {
             A little space to talk, understand your feelings, and find support — one step at a time.
           </p>
           <div className="button-row">
-            <a className="button" href="#features">
+            <HomeLink className="button" section="features">
               Discover Romsay <ArrowUpRight size={17} />
-            </a>
-            <a className="button button--outline" href="#about">
+            </HomeLink>
+            <HomeLink className="button button--outline" section="about">
               Get to know us <ArrowDown size={16} />
-            </a>
+            </HomeLink>
           </div>
           <div className="trust">
             <span className="trust-icon">
