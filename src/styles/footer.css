@@ -1,0 +1,75 @@
+.footer {
+  background: #382a32;
+  color: #f8eaee;
+  padding: 66px 0 0;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 45px;
+  padding-bottom: 65px;
+}
+.brand--light {
+  color: #fff;
+}
+.brand--light .brand-mark,
+.brand--light .brand-dot {
+  color: #e8a5b7;
+}
+.footer-brand p {
+  max-width: 250px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #d0bdc5;
+  margin: 19px 0;
+}
+.footer-brand > span {
+  font-size: 12px;
+  color: #d0bdc5;
+}
+.footer-heart {
+  color: #e1a2b3;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+.footer-links h3,
+.footer-signoff > span:first-child {
+  font:
+    800 10px Manrope,
+    sans-serif;
+  color: #bba3ad;
+  letter-spacing: 1.6px;
+  margin: 7px 0 5px;
+}
+.footer-links a,
+.footer-links span {
+  font-size: 12px;
+  color: #e2d4da;
+}
+.footer-links a:hover {
+  color: white;
+  text-decoration: underline;
+}
+.footer-signoff {
+  text-align: right;
+}
+.footer-flower {
+  display: block;
+  font-size: 70px;
+  color: #a96e81;
+  line-height: 1.2;
+}
+.footer-bottom {
+  border-top: 1px solid #5d4953;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 23px 0;
+  color: #c6b2bb;
+  font-size: 10px;
+  line-height: 1.5;
+}
