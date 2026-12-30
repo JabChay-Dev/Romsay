@@ -4,7 +4,7 @@ import FeatureCard from '../components/FeatureCard';
 const features = [
   {
     icon: MessageCircleHeart,
-    title: 'AI Wellness Companion',
+    title: 'Sora AI',
     label: 'A space to talk',
     description:
       'A friendly space to talk things through, in Khmer or English. No judgment, just a listening ear.',
