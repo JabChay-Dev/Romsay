@@ -1,9 +1,12 @@
-import { Heart, MessageCircleHeart, NotebookPen, Flower2, HandHeart } from 'lucide-react';
+import { useHomeSection } from './components/HomeLink';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import FeatureCard from './components/FeatureCard';
-import HowItWorks from './components/HowItWorks';
-import SupportBanner from './components/SupportBanner';
+import Hero from './sections/Hero';
+import Intro from './sections/Intro';
+import Features from './sections/Features';
+import Reminder from './sections/Reminder';
+import HowItWorks from './sections/HowItWorks';
+import SupportBanner from './sections/SupportBanner';
+import { lazy, Suspense } from 'react';
 import Footer from './components/Footer';
 
 const features = [
