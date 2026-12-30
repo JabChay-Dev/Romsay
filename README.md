@@ -10,7 +10,7 @@
 
 We're building Romsay so young people in Cambodia can talk through a difficult day, understand their moods, and find support in Khmer or English.
 
-This repository currently contains the **English landing page**. We built it with React and Vite, using custom CSS illustrations, a collapsible mobile menu, and styles that respect reduced-motion preferences.
+This repository currently contains the **English landing page**. We built it with React and Vite, using custom SVG illustrations, a collapsible mobile menu, and styles that respect reduced-motion preferences.
 
 ## ✨ What We're Building
 
@@ -50,20 +50,19 @@ You'll need Git, Node.js, and npm. The landing page runs without API keys or a b
 
 ```text
 Romsay/
-├── public/           # Shared flower SVG and social preview image
 ├── src/
-│   ├── components/   # Brand, navigation, footer, cards, and illustrations
-│   ├── sections/     # Landing page sections
-│   ├── styles/       # Base rules, navigation, hero, sections, footer, and breakpoints
-│   ├── App.jsx       # Page layout and section order
-│   └── main.jsx      # React entry point and stylesheet order
-├── index.html        # Metadata, fonts, and React root
-├── package.json      # Dependencies and npm scripts
+│   ├── components/     # Page sections, navigation, and SVG illustrations
+│   ├── App.jsx         # Page layout and feature descriptions
+│   ├── main.jsx        # React entry point
+│   └── styles.css      # Typography, responsive layout, and motion
+├── index.html          # Page metadata, fonts, and React root
+├── package.json        # Dependencies and npm scripts
 ├── package-lock.json
-└── vite.config.js    # Vite configuration
+├── README.md
+└── vite.config.js      # Vite configuration
 ```
 
-Edit the feature descriptions in [Features.jsx](./src/sections/Features.jsx) and the card layout in [FeatureCard.jsx](./src/components/FeatureCard.jsx). The artwork lives in [Illustrations.jsx](./src/components/Illustrations.jsx).
+To edit the feature cards, update the `features` array in [App.jsx](./src/App.jsx). Each entry uses the same [FeatureCard](./src/components/FeatureCard.jsx) component. The artwork lives in [Illustrations.jsx](./src/components/Illustrations.jsx).
 
 ## 🛠️ Production Build
 
