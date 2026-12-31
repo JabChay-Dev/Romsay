@@ -41,3 +41,17 @@ button:focus-visible {
   width: min(100% - 96px, 1200px);
   margin: 0 auto;
 }
+.support-loading {
+  min-height: 100vh;
+  padding-top: 32px;
+  color: var(--muted);
+  animation: show-support-status 0s 300ms backwards;
+}
+@keyframes show-support-status {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
