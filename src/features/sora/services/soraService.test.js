@@ -63,3 +63,13 @@ test('keeps Khmer history within the server limit and preserves the first user d
   assert.equal(recent[0].role, 'user');
   assert.ok(Buffer.byteLength(JSON.stringify({ messages: recent, recap })) < 100000);
 });
+
+test('attaches a local page to the completed streamed message', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(
+    '{"delta":"Here for you."}\n{"done":true,"page":"support"}\n',
+    { headers: { 'content-type': 'application/x-ndjson' } },
+  ));
+  const updates = [];
+  await sendSoraMessages([{ role: 'user', content: 'Help' }], {}, (...args) => updates.push(args));
+  assert.deepEqual(updates.at(-1), ['Here for you.', false, 'support']);
+});

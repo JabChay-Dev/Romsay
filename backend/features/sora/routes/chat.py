@@ -1,5 +1,5 @@
 import json
-from backend.features.sora.services.website import site_answer
+from backend.features.sora.services.website import local_link, site_answer
 from backend.features.sora.services.scope import explicit_task, redirect
 from backend.features.sora.services.conversation import urgent_reply
 from flask import Blueprint, Response, jsonify, request
@@ -42,7 +42,7 @@ def chat():
         return jsonify(error='Invalid chat recap.'), 400
     urgent = urgent_reply(clean[-1]['content'])
     if urgent:
-        return jsonify(reply=urgent, safety=True)
+        return jsonify(reply=urgent, safety=True, page="support")
     if explicit_task(clean[-1]['content']):
         return jsonify(reply=redirect(clean))
     answer = site_answer(clean)
@@ -52,9 +52,11 @@ def chat():
     if payload.get('stream') is True:
         def events():
             try:
+                parts = []
                 for chunk in stream_reply(clean, context):
+                    parts.append(chunk)
                     yield json.dumps({'delta': chunk}) + '\n'
-                yield json.dumps({'done': True}) + '\n'
+                yield json.dumps({'done': True, **local_link(clean, ''.join(parts))}) + '\n'
             except (SoraConfigurationError, SoraTimeoutError, SoraProviderError) as exc:
                 yield json.dumps({'error': str(exc)}) + '\n'
         return Response(events(), mimetype='application/x-ndjson',
@@ -67,4 +69,4 @@ def chat():
         return jsonify(error=str(exc)), 504
     except SoraProviderError as exc:
         return jsonify(error=str(exc)), 502
-    return jsonify(reply=reply)
+    return jsonify(reply=reply, **local_link(clean, reply))

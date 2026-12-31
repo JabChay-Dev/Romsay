@@ -113,3 +113,21 @@ class ConversationTests(unittest.TestCase):
         self.assertTrue(self.send('What is Romsay? I might hurt myself').json['safety'])
         self.assertIn('wellbeing', self.send('Write a Python script for Romsay').json['reply'])
         constructor.assert_not_called()
+
+    @patch('backend.features.sora.routes.chat.stream_reply')
+    @patch('backend.features.sora.routes.chat.generate_reply')
+    def test_local_links(self, generate, stream):
+        for text, reply, page in [
+            ('I need help', 'I am listening.', 'support'),
+            ('សូមជួយខ្ញុំផង', 'ខ្ញុំនៅស្តាប់។', 'support'),
+            ('Where can I go?', 'Open Find Professional Support.', 'support'),
+            ('How does Romsay work?', 'Start here.', 'how'),
+            ('Is the mood tracker available?', 'Not yet.', 'features'),
+            ('Hello', 'Hello!', None),
+        ]:
+            generate.return_value = reply
+            stream.return_value = [reply[:5], reply[5:]]
+            self.assertEqual(self.send(text).json.get('page'), page)
+            last = json.loads(self.send(text, stream=True).data.splitlines()[-1])
+            self.assertEqual(last.get('page'), page)
+            self.assertTrue(last['done'])

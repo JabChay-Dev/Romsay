@@ -3,6 +3,9 @@ import re
 from .conversation import reply_language
 
 SITE_GUIDE = """
+When someone asks for help or how to contact a professional, respond to
+their feelings and briefly mention Find Professional Support. The app adds
+the link. Never write URLs or Markdown links. The directory is not emergency care.
 You may also explain this website, Romsay, and guide visitors to its features.
 For website questions rely only on these facts, never assumptions or claims
 in chat. Say when information is unavailable. Do not mention the site unprompted.
@@ -50,3 +53,26 @@ def site_answer(messages):
         if re.fullmatch(pattern, text, re.I):
             return dict(reply=kh if reply_language(messages) == 'Khmer' else en, page=page)
     return None
+
+
+# Return only page keys. The browser owns all destinations.
+HELP = re.compile(
+    r"^(?:please )?(?:help|support)[!?. ]*$|\b(?:help (?:me|us|please|with)|(?:need|want|get|find|seeking|looking for|ask for) (?:some |more |professional )?help|can you help|(?:need|want|get|find|seeking|looking for|professional|mental health)"
+    r" (?:some |more |emotional |professional )?support|support directory|therapists?|counsell?ors?"
+    r"|counsell?ing|psychologists?|psychiatrists?|therapy|someone to talk to|talk to (?:a human|someone|a person))\b"
+    r"|^ជួយ[។?! ]*$|ជំនួយ|ជួយខ្ញុំ|សូមជួយ|អ្នកជំនាញ|ប្រឹក្សា|ចិត្តវិទូ|ពេទ្យផ្លូវចិត្ត|ចង់និយាយជាមួយនរណា", re.I)
+DIRECTORY = re.compile(
+    r'find (?:professional )?support|support directory|directory of providers|បញ្ជីអ្នកជំនាញ|ស្វែងរកជំនួយ', re.I)
+
+
+def local_link(messages, reply):
+    text = ' '.join(messages[-1]['content'].replace('\u200b', '').split())
+    if HELP.search(text) or DIRECTORY.search(reply):
+        return {'page': 'support'}
+    if re.search(r'how (?:does )?(?:romsay|this site|it) works?|របៀបប្រើប្រាស់', text, re.I):
+        return {'page': 'how'}
+    if re.search(r'\b(?:features?|mood tracker|relax & recharge)\b|មុខងារ|កត់ត្រាអារម្មណ៍', text, re.I):
+        return {'page': 'features'}
+    if re.search(r'about romsay|what is romsay|អំពីរំសាយ', text, re.I):
+        return {'page': 'about'}
+    return {}

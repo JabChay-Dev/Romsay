@@ -1,8 +1,9 @@
 import { MessageCircleHeart } from 'lucide-react';
 const pages = new Map([
   ['about', ['/#about', 'About Romsay', 'អំពី Romsay']],
+  ['how', ['/#how-it-works', 'How it works', 'របៀបប្រើប្រាស់']],
   ['features', ['/#features', 'Explore features', 'មើលមុខងារ']],
-  ['support', ['/support', 'Find support in Cambodia', 'ស្វែងរកជំនួយនៅកម្ពុជា']],
+  ['support', ['/support', 'Find professional support', 'ស្វែងរកជំនួយនៅកម្ពុជា']],
 ]);
 
 export default function ChatMessage({ message }) {

@@ -32,7 +32,10 @@ export async function sendSoraMessages(messages, { recap } = {}, update) {
         for (const line of lines) {
           const event = JSON.parse(line);
           if (event.error) throw new Error(event.error);
-          if (event.done && reply.trim()) return reply;
+          if (event.done && reply.trim()) {
+            if (event.page) update(reply, false, event.page);
+            return reply;
+          }
           if (event.delta) {
             reply += event.delta;
             update(reply);
