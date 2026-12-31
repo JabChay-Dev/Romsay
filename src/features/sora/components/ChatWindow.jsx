@@ -22,7 +22,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, mode
       <div className="sora-chat-header"><span className="sora-avatar"><MessageCircleHeart size={20} aria-hidden="true" /></span><div><strong>Sora</strong><span>Your space to talk</span></div><span className="sora-private-label">Here with you</span></div>
       <div className="sora-tools">
         <label>Mode <select value={mode} disabled={loading} onChange={e => setMode(e.target.value)}>
-          {Object.entries({ auto: 'Auto', listen: 'Just listen', reflect: 'Reflect', guide: 'Guidance', comfort: 'Comfort', casual: 'Casual', safety: 'Safety check' })
+          {Object.entries({ auto: 'Auto', listen: 'Just listen', reflect: 'Reflect', guide: 'Guidance', comfort: 'Comfort', casual: 'Friendly check-in', safety: 'Safety check' })
             .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
         <details>
@@ -44,7 +44,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, mode
             <span className="sora-welcome-icon"><MessageCircleHeart size={31} strokeWidth={1.5} aria-hidden="true" /></span>
             <p className="sora-welcome-eyebrow">WELCOME TO SORA</p>
             <h2>A gentle place to begin.</h2>
-            <p>Hi, I'm Sora. I'm here to listen, support you, and help you navigate whatever you're feeling. What's on your mind today?</p>
+            <p>Hi, I'm Sora. I'm here for mental wellness conversations only. We can talk about your day, your feelings, or ways to cope. What's on your mind?</p>
           </div>
         ) : messages.map(message => <ChatMessage key={message.id} message={message} />)}
         {loading && messages.at(-1)?.role === 'user' && <TypingIndicator />}

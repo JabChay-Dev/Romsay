@@ -95,8 +95,9 @@ class ModelTests(unittest.TestCase):
         with self.assertRaises(SoraConfigurationError): generate_reply([msg()])
 
     @patch.dict(os.environ, {'GEMINI_API_KEY': 'fake', 'GEMINI_MODEL': ''})
+    @patch('backend.features.sora.services.gemini.within_scope', return_value=True)
     @patch('backend.features.sora.services.gemini.genai.Client')
-    def test_sdk_success_and_timeout(self, constructor):
+    def test_sdk_success_and_timeout(self, constructor, _scope):
         client = constructor.return_value.__enter__.return_value
         client.models.list.return_value = [self.model('models/gemini-2.0-flash')]
         client.models.generate_content.return_value = SimpleNamespace(text='  Hello back  ')

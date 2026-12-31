@@ -16,8 +16,9 @@ class PersonalityIntegrationTests(unittest.TestCase):
         self.client = create_app().test_client()
 
     @patch.dict(os.environ, {'GEMINI_API_KEY': 'test-key', 'GEMINI_MODEL': ''})
+    @patch('backend.features.sora.services.gemini.within_scope', return_value=True)
     @patch('backend.features.sora.services.gemini.genai.Client')
-    def test_language_and_conversation_scenarios_reach_gemini_unchanged(self, constructor):
+    def test_language_and_conversation_scenarios_reach_gemini_unchanged(self, constructor, _scope):
         gemini = constructor.return_value.__enter__.return_value
         gemini.models.list.return_value = [SimpleNamespace(
             name='models/gemini-2.0-flash', supported_actions=['generateContent'])]

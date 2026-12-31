@@ -8,6 +8,7 @@ import httpx
 from google import genai
 from google.genai import types
 
+from .scope import redirect, within_scope
 from .conversation import KHMER, instruction, reply_language, unsupported_script
 
 
@@ -84,6 +85,7 @@ def stream_reply(messages, mode='auto', context='', streaming=True):
     language = reply_language(messages)
     started = time.monotonic()
     sent = False
+    approved = False
     contents = []
     for i, m in enumerate(messages):
         parts = [types.Part.from_text(text=m['content'])]
@@ -94,7 +96,13 @@ def stream_reply(messages, mode='auto', context='', streaming=True):
         try:
             options = types.HttpOptions(timeout=20000, retry_options=types.HttpRetryOptions(attempts=1))
             with genai.Client(api_key=key, http_options=options) as client:
-                args = dict(model=cached_model(client, key), contents=contents,
+                model = cached_model(client, key)
+                if not approved:
+                    if not within_scope(client, model, messages):
+                        yield redirect(messages)
+                        return
+                    approved = True
+                args = dict(model=model, contents=contents,
                             config=types.GenerateContentConfig(system_instruction=instruction(mode, language)))
                 chunks = (client.models.generate_content_stream(**args) if streaming
                           else [client.models.generate_content(**args)])

@@ -1,7 +1,7 @@
 import json
-from flask import Response
+from backend.features.sora.services.scope import explicit_task, redirect
 from backend.features.sora.services.conversation import MODES, urgent_reply
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from backend.features.sora.services.gemini import (
@@ -45,6 +45,8 @@ def chat():
     urgent = urgent_reply(clean[-1]['content'])
     if urgent:
         return jsonify(reply=urgent, safety=True)
+    if explicit_task(clean[-1]['content']):
+        return jsonify(reply=redirect(clean))
     context = json.dumps({'saved_note': note, 'earlier_excerpts': recap}, ensure_ascii=False) if note or recap else ''
     if payload.get('stream') is True:
         def events():
