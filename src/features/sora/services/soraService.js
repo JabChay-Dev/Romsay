@@ -1,12 +1,23 @@
-export function getSoraChatUrl(baseUrl = '') {
-  return `${baseUrl.trim().replace(/\/+$/, '')}/api/sora/chat`;
+export function getSoraChatUrl(baseUrl = '', isProduction = false) {
+  const normalizedBaseUrl = baseUrl.trim().replace(/\/+$/, '');
+  if (isProduction) {
+    try {
+      const url = new URL(normalizedBaseUrl);
+      if (url.protocol !== 'https:' || (typeof window !== 'undefined' && url.origin === window.location.origin)) {
+        throw new Error('Invalid production backend URL');
+      }
+    } catch {
+      throw new Error('Sora is not configured. Please contact the site administrator.');
+    }
+  }
+  return `${normalizedBaseUrl}/api/sora/chat`;
 }
 
 export async function sendSoraMessages(messages) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 55000);
   try {
-    const response = await fetch(getSoraChatUrl(import.meta.env?.VITE_SORA_API_URL || ''), {
+    const response = await fetch(getSoraChatUrl(import.meta.env?.VITE_SORA_API_URL || '', import.meta.env?.PROD), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages }), signal: controller.signal,
     });
