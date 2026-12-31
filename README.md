@@ -1,32 +1,96 @@
-# Romsay
+<p align="center">
+  <a href="https://romsay.vercel.app/">
+    <img src="./public/romsay.png" width="760" alt="Romsay — You don’t have to figure it all out alone." />
+  </a>
+</p>
 
-[Romsay](https://romsay.vercel.app/) helps young people in Cambodia talk about emotional wellbeing and find professional support. The app uses React, Vite, Flask and Google Gemini.
+<h1 align="center">Romsay</h1>
 
-| Route | What visitors can do |
-| --- | --- |
-| [Home](https://romsay.vercel.app/) | Explore the site and open the floating Sora chat. The journal and relaxation cards are previews. |
-| [/sora](https://romsay.vercel.app/sora) | Talk in Khmer or English, ask about the website and open local support links. |
-| [/support](https://romsay.vercel.app/support) | Search the Cambodian provider directory by name, service, location and language. |
+<p align="center">
+  Romsay helps young people in Cambodia talk through difficult days in Khmer or English and find professional support.
+</p>
 
-## Local development
+<h3 align="center">
+  <a href="https://romsay.vercel.app/">Open Romsay</a> ·
+  <a href="#-installation">Installation</a> ·
+  <a href="#-documentation">Documentation</a> ·
+  <a href="#-whats-new">What’s new</a> ·
+  <a href="#contributing">Contributing</a>
+</h3>
 
-Use Node.js 22 or newer and Python 3.11 or newer. Run commands from the repository root. The homepage and directory work without Gemini.
+## 🌸 Features
+
+| 💬 [Sora AI](https://romsay.vercel.app/sora) | 🫶 [Find professional support](https://romsay.vercel.app/support) | 🏠 [Homepage chat](https://romsay.vercel.app/) |
+| --- | --- | --- |
+| Talk about how you feel, ask for a coping idea, or simply ask Sora to listen. Switch between Khmer and English as you go. | Search for professionals and organizations in Cambodia. Filter by service and language, then choose Phnom Penh or phone counselling. | Open **Sora AI** in the bottom-right corner. Minimize it to browse, then return to your conversation and draft. |
+
+> [!IMPORTANT]
+> Sora is an AI wellness companion. It cannot diagnose conditions, contact a provider or dispatch emergency help. The directory lists contact information for people who want to reach out directly.
+
+## 📦 Installation
+
+[Use Romsay in your browser](https://romsay.vercel.app/) without installing anything. To run a local copy, start with the frontend. The homepage and support directory work without an API key.
+
+<details>
+<summary><strong>Run the website with React and Vite</strong></summary>
+
+Install Git and Node.js 22 or newer, then run these commands.
 
 ```sh
+git clone https://github.com/JabChay-Dev/romsay.git
+cd romsay
 npm ci
 npm run dev
 ```
 
-For chat, open a second terminal and create a Python environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Set `GEMINI_API_KEY` in the backend environment, then run the following commands.
+Open [localhost:5173](http://localhost:5173/) or the address Vite prints in your terminal.
+
+</details>
+
+<details>
+<summary><strong>Enable Sora with Flask and Google Gemini</strong></summary>
+
+Open a second terminal in the repository root. Use Python 3.11 or newer to create a virtual environment.
+
+```sh
+python -m venv .venv
+```
+
+| Shell | Activation command |
+| --- | --- |
+| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| macOS or Linux | `source .venv/bin/activate` |
+
+Set `GEMINI_API_KEY` in the backend environment. Keep it out of Git and frontend variables.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m backend.app
 ```
 
-Leave `VITE_SORA_API_URL` unset during local development so Vite proxies chat requests to Flask on port 5000. Keep API keys out of the frontend and Git.
+Leave `VITE_SORA_API_URL` unset locally. Vite forwards chat requests to Flask on port 5000. Check the [local health endpoint](http://127.0.0.1:5000/health), then try a conversation on [Sora](http://localhost:5173/sora).
 
-## Where to make changes
+</details>
+
+## ✨ What's new?
+
+- **Homepage chat** lets you use Sora without leaving the page. [View the change](https://github.com/JabChay-Dev/romsay/commit/7c6a47a)
+- **Support buttons** open the directory in a new tab, keeping your conversation open. [View the change](https://github.com/JabChay-Dev/romsay/commit/bb2b100)
+- **Website guidance** lets you ask Sora what Romsay offers and how to find a service. [View the change](https://github.com/JabChay-Dev/romsay/commit/4cca6fe)
+
+[Browse the commit history](https://github.com/JabChay-Dev/romsay/commits/main/)
+
+## 🛣️ Roadmap
+
+The [homepage](https://romsay.vercel.app/#features) previews two planned tools. Neither is available yet.
+
+- **Mood Tracker & Journal** would let you record a check-in and look back at how you felt over time.
+- **Relax & Recharge** would offer guided breathing, reflection prompts and study-break timers.
+
+## 📚 Documentation
+
+<details>
+<summary><strong>Project structure</strong></summary>
 
 | Path | Responsibility |
 | --- | --- |
@@ -41,7 +105,34 @@ Leave `VITE_SORA_API_URL` unset during local development so Vite proxies chat re
 
 When features change, update [Sora’s website guide](backend/sora/website.py). Keep returned page keys aligned with the local destinations in [ChatMessage.jsx](src/features/sora/components/ChatMessage.jsx). See [directory maintenance](docs/find-professional-support.md) before changing provider data.
 
-## Verification
+</details>
+
+<details>
+<summary><strong>Chat API and streaming</strong></summary>
+
+The chat endpoint accepts `messages`, optional `recap` and optional `stream`. Streaming uses newline-delimited JSON with text deltas followed by completion or error. Direct replies can return ordinary JSON even when streaming is requested. Keep testing both response formats.
+
+</details>
+
+<details>
+<summary><strong>Deploy to Vercel and Render</strong></summary>
+
+- **Vercel** builds the frontend with `npm run build` and publishes `dist/`. Set `VITE_SORA_API_URL` to the external HTTPS backend origin before building. Production chat requires a different origin from the frontend. [vercel.json](vercel.json) handles direct page visits. [api/sora/chat.py](api/sora/chat.py) also exposes the Flask app as a Python function.
+- **Render** uses the repository root. Install with `pip install -r requirements.txt` and start with `gunicorn --bind 0.0.0.0:$PORT --timeout 65 backend.app:app`. Set `GEMINI_API_KEY` as a secret. Optionally set `GEMINI_MODEL` to an available Flash model. Model discovery is cached per worker for ten minutes.
+- Check `GET /health` and `POST /api/sora/chat` separately. The browser origin allowed by Flask is `https://romsay.vercel.app`. The public API has no built-in authentication or rate limit. Monitor quota and configure abuse controls at the gateway.
+
+</details>
+
+## Contributing
+
+[Report a bug](https://github.com/JabChay-Dev/romsay/issues/new) or [open a pull request](https://github.com/JabChay-Dev/romsay/pulls). Describe what changed and how you tested it. For a chat issue, use a fictional example and include the language you used. Keep personal conversations and identifying details out of public reports.
+
+For directory updates, follow the [contact review steps](docs/find-professional-support.md). For interface changes, check both phone and desktop layouts.
+
+<details>
+<summary><strong>Run tests and evaluate Sora</strong></summary>
+
+Run these commands from the repository root with the Python environment active.
 
 ```sh
 npm test
@@ -52,14 +143,10 @@ python -X utf8 -m scripts.evaluate_sora
 
 The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock Gemini. The evaluation command prints 50 synthetic cases offline. Append `--url https://romsay-api.onrender.com --limit 5` to send five cases to the live service using API quota. After prompt or model changes, review the answers for language, relevance, repetition and safety with fluent speakers. Automated flags cover only a few checks.
 
-## Deployment
+</details>
 
-- **Vercel** builds the frontend with `npm run build` and publishes `dist/`. Set `VITE_SORA_API_URL` to the external HTTPS backend origin before building. Production chat requires a different origin from the frontend. [vercel.json](vercel.json) handles direct page visits. [api/sora/chat.py](api/sora/chat.py) also exposes the Flask app as a Python function.
-- **Render** uses the repository root. Install with `pip install -r requirements.txt` and start with `gunicorn --bind 0.0.0.0:$PORT --timeout 65 backend.app:app`. Set `GEMINI_API_KEY` as a secret. Optionally set `GEMINI_MODEL` to an available Flash model. Model discovery is cached per worker for ten minutes.
-- Check `GET /health` and `POST /api/sora/chat` separately. The browser origin allowed by Flask is `https://romsay.vercel.app`. The public API has no built-in authentication or rate limit. Monitor quota and configure abuse controls at the gateway.
+## Privacy and safety
 
-## Chat boundaries
+Sora sends up to 19 recent messages and selected excerpts from earlier user messages to Google Gemini. Minimizing the chat keeps it open on the current page. **Clear chat** or refresh the page to reset the browser session. Avoid sharing sensitive details.
 
-The browser sends up to 19 recent messages and selected excerpts from earlier user turns. Refreshing or clearing the chat resets the session. Avoid logging messages or provider responses. Sora provides wellness support and site guidance. It cannot diagnose conditions, contact providers or dispatch emergency help.
-
-The chat endpoint accepts `messages`, optional `recap` and optional `stream`. Streaming uses newline-delimited JSON with text deltas followed by completion or error. Direct replies can return ordinary JSON even when streaming is requested. Keep testing both response formats.
+Directory searches and filters stay in the browser. Each listing shows when its public contact information was checked. Confirm fees and availability directly with the provider.
