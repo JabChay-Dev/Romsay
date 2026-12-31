@@ -1,8 +1,12 @@
+export function getSoraChatUrl(baseUrl = '') {
+  return `${baseUrl.trim().replace(/\/+$/, '')}/api/sora/chat`;
+}
+
 export async function sendSoraMessages(messages) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 55000);
   try {
-    const response = await fetch('/api/sora/chat', {
+    const response = await fetch(getSoraChatUrl(import.meta.env?.VITE_SORA_API_URL || ''), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages }), signal: controller.signal,
     });

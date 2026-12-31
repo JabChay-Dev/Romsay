@@ -18,6 +18,33 @@ class SoraRouteTests(unittest.TestCase):
     def setUp(self):
         self.client = create_app().test_client()
 
+    def test_health(self):
+        response = self.client.get('/health')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {'status': 'ok'})
+
+    def test_cors_preflight_and_untrusted_origin(self):
+        headers = {
+            'Origin': 'https://romsay.vercel.app',
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'content-type',
+        }
+        response = self.client.options('/api/sora/chat', headers=headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), headers['Origin'])
+        self.assertIn('POST', response.headers.get('Access-Control-Allow-Methods', ''))
+        self.assertIn('content-type', response.headers.get('Access-Control-Allow-Headers', '').lower())
+        headers['Origin'] = 'https://untrusted.example'
+        response = self.client.options('/api/sora/chat', headers=headers)
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+    @patch('backend.features.sora.routes.chat.generate_reply', return_value='I am listening.')
+    def test_cors_actual_chat_response(self, _generate):
+        response = self.client.post('/api/sora/chat', json={'messages': [msg()]},
+                                    headers={'Origin': 'https://romsay.vercel.app'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), 'https://romsay.vercel.app')
+
     @patch('backend.features.sora.routes.chat.generate_reply', return_value='I am listening.')
     def test_single_and_multiple_messages(self, generate):
         for messages in ([msg()], [msg('One'), {'role': 'assistant', 'content': 'I hear you.'}, msg('Two')]):
