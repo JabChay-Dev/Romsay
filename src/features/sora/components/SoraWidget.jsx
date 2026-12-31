@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MessageCircleHeart, X } from 'lucide-react';
 import ChatWindow from './ChatWindow';
 import useSoraChat from '../hooks/useSoraChat';
@@ -8,6 +8,11 @@ export default function SoraWidget() {
   const chat = useSoraChat();
   const [open, setOpen] = useState(false);
   const launcher = useRef(null);
+
+  const panel = useRef(null);
+  useEffect(() => {
+    if (open) panel.current.querySelector('input')?.focus({ preventScroll: true });
+  }, [open]);
 
   function close() {
     setOpen(false);
@@ -23,10 +28,10 @@ export default function SoraWidget() {
         {open ? <X aria-hidden="true" /> : <MessageCircleHeart aria-hidden="true" />}
         {open ? 'Close chat' : 'Sora AI'}
       </button>
-      {open && <div id="sora-panel" role="dialog" aria-label="Sora AI chat">
+      <div ref={panel} hidden={!open} id="sora-panel" role="dialog" aria-label="Sora AI chat">
         <ChatWindow {...chat} onClose={close} />
         <p className="sora-disclosure">AI chat via Google Gemini. For urgent help, contact local emergency services.</p>
-      </div>}
+      </div>
     </aside>
   );
 }

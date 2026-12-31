@@ -34,7 +34,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
         {loading && messages.at(-1)?.role === 'user' && <TypingIndicator />}
       </div>
       {error && <div className="sora-error" role="alert">{error}</div>}
-      <ChatInput autoFocus={Boolean(onClose)} onSend={sendMessage} loading={loading} />
+      <ChatInput onSend={sendMessage} loading={loading} />
     </section>
   );
 }

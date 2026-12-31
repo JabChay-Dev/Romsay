@@ -91,3 +91,4 @@
   #sora-panel { height: min(560px, calc(100dvh - 2 * var(--edge) - env(safe-area-inset-bottom))); }
   .sora-widget .sora-chat-header div > span { display: none; }
 }
+#sora-panel[hidden] { display: none; }
