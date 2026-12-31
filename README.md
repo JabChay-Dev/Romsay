@@ -73,3 +73,19 @@ npm run preview
 ```
 
 Vite writes the static site to `dist/`. Open the preview URL in your terminal to check the production build locally.
+
+## Sora backend deployment
+
+The Flask app lives in `backend/app.py` and its application instance is `app`. For a Render web service, use the repository root as the root directory:
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn --bind 0.0.0.0:$PORT --timeout 65 backend.app:app`
+- Set `GEMINI_API_KEY` as a secret environment variable on Render. Optionally set `GEMINI_MODEL` to an available Gemini Flash model. Render provides `PORT`.
+- `GET /health` returns `{"status":"ok"}`. The chat endpoint remains `POST /api/sora/chat`.
+- Set `VITE_SORA_API_URL` on Vercel to the Render service's base URL, such as `https://your-service.onrender.com` (no endpoint path), then rebuild the frontend. Vite embeds this public value in the frontend; never put an API key in a `VITE_` variable.
+
+When `VITE_SORA_API_URL` is unset, requests remain relative: the Vite development proxy forwards them to Flask at `127.0.0.1:5000`, and an existing same-origin Vercel Python function may handle them in production. Run the local backend from the repository root with `python -m backend.app`; the Vite proxy is unchanged. CORS allows the production origin `https://romsay.vercel.app` for Sora requests; Vercel preview domains are not automatically allowed.
+
+### Before production use
+
+The chat endpoint is public and currently has **no authentication or rate limiting**. CORS is not access control and does not prevent direct requests. Configure rate limiting at a trusted edge or gateway before exposing the service (with an appropriate shared store for multi-instance deployments), monitor Gemini usage, and consider authentication and abuse safeguards. Avoid logging sensitive conversation content.
