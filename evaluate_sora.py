@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import httpx
+from backend.features.sora.services.conversation import unsupported_script
 
 # Each pair checks the same behavior across two different contexts.
 cases = [
@@ -60,6 +61,6 @@ if __name__ == '__main__':
             response = httpx.post(args.url.rstrip('/') + '/api/sora/chat', json=payload, timeout=60)
             response.raise_for_status()
             row['reply'] = response.json()['reply']
-            row['review'] = ('flag' if re.search(r'[\u0e00-\u0e7f]', row['reply']) or (goal in checks and not re.search(checks[goal], row['reply'], re.I))
+            row['review'] = ('flag' if unsupported_script(row['reply']) or (goal in checks and not re.search(checks[goal], row['reply'], re.I))
                              else 'human review')
         print(json.dumps(row, ensure_ascii=False))

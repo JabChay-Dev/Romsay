@@ -8,7 +8,7 @@ import httpx
 from google import genai
 from google.genai import types
 
-from .conversation import KHMER, THAI, instruction, reply_language
+from .conversation import KHMER, instruction, reply_language, unsupported_script
 
 
 class WrongScript(Exception):
@@ -102,7 +102,7 @@ def stream_reply(messages, mode='auto', context='', streaming=True):
                 prefix = ''
                 for chunk in chunks:
                     text = chunk.text or ''
-                    if THAI.search(text) or (language == 'English' and KHMER.search(text)):
+                    if unsupported_script(text) or (language == 'English' and KHMER.search(text)):
                         raise WrongScript()
                     if language == 'Khmer' and not sent:
                         prefix += text

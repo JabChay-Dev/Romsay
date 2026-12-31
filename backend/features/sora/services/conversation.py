@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from backend.features.sora.prompts.system import SYSTEM_INSTRUCTION
 
 MODES = {
@@ -13,8 +14,18 @@ MODES = {
 
 
 KHMER = re.compile(r'[\u1780-\u17ff]')
-THAI = re.compile(r'[\u0e00-\u0e7f]')
+
 ROMANIZED = re.compile(r'\b(?:sok sabay|ot ey te|chong slab|(?:nhom|knyom|khnhom) hot nas)\b', re.I)
+
+
+def unsupported_script(text):
+    # Allow Khmer, English, punctuation, numbers and emoji sequences.
+    for char in text:
+        if char.isascii() or KHMER.fullmatch(char) or char in '\ufe0f\ufe0e\u20e3':
+            continue
+        if unicodedata.category(char)[0] in ('L', 'M'):
+            return True
+    return False
 
 
 def reply_language(messages):

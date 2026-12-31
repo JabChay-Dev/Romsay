@@ -64,6 +64,7 @@ class ConversationTests(unittest.TestCase):
             ('សួស្តី', 'Hello', 'សួស្តី', 'Hello'),
             ('Hello', 'សួស្តី', 'Hello', 'សួស្តី'),
             ('Hello', 'សុខសប្បាយទេ?', '\u0e01', 'សុខសប្បាយ'),
+            ('Hello', 'Hi', '\u4e00', 'Hello! 👋'),
             ('Hello', 'Good morning', '\u0e01', 'Good morning'),
         ]:
             models.generate_content_stream.side_effect = [[SimpleNamespace(text=x)] for x in [wrong, correct]]
