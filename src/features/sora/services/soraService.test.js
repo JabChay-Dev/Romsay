@@ -29,7 +29,7 @@ test('sends messages to the same-origin endpoint when no base URL is configured'
       assert.deepEqual(JSON.parse(options.body), { messages: [{ role: 'user', content: 'Hi' }] });
       return { ok: true, json: async () => ({ reply: 'Hello' }) };
     };
-    assert.equal(await sendSoraMessages([{ role: 'user', content: 'Hi' }]), 'Hello');
+    assert.equal(await sendSoraMessages([{ role: 'user', content: 'Hi' }], { mode: 'listen', note: 'ignored' }), 'Hello');
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -61,5 +61,5 @@ test('keeps Khmer history within the server limit and preserves the first user d
   assert.ok(recap.startsWith('Dara'));
   assert.equal(recent.length % 2, 1);
   assert.equal(recent[0].role, 'user');
-  assert.ok(Buffer.byteLength(JSON.stringify({ messages: recent, recap, note: 'ក'.repeat(500) })) < 100000);
+  assert.ok(Buffer.byteLength(JSON.stringify({ messages: recent, recap })) < 100000);
 });

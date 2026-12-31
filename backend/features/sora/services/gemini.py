@@ -77,7 +77,7 @@ def cached_model(client, key):
     return model
 
 
-def stream_reply(messages, mode='auto', context='', streaming=True):
+def stream_reply(messages, context='', streaming=True):
     global _cache
     key = os.getenv('GEMINI_API_KEY', '').strip()
     if not key:
@@ -103,7 +103,7 @@ def stream_reply(messages, mode='auto', context='', streaming=True):
                         return
                     approved = True
                 args = dict(model=model, contents=contents,
-                            config=types.GenerateContentConfig(system_instruction=instruction(mode, language)))
+                            config=types.GenerateContentConfig(system_instruction=instruction(language)))
                 chunks = (client.models.generate_content_stream(**args) if streaming
                           else [client.models.generate_content(**args)])
                 length = 0

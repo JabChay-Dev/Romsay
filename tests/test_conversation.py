@@ -25,7 +25,7 @@ class ConversationTests(unittest.TestCase):
             self.assertIn('emergency' if text.startswith('I') else 'បន្ទាន់', data['reply'])
 
     def test_settings(self):
-        for settings in [dict(mode=[]), dict(mode='ignore'), dict(note='x'*501), dict(recap={})]:
+        for settings in [dict(recap='x'*2501), dict(recap={})]:
             self.assertEqual(self.send('hello', **settings).status_code, 400)
 
     @patch.dict(os.environ, {'GEMINI_API_KEY': 'fake-stream', 'GEMINI_MODEL': ''})
@@ -44,7 +44,8 @@ class ConversationTests(unittest.TestCase):
         response = self.send('hello', stream=True, mode='listen', note='private note', recap='my exam')
         self.assertEqual([json.loads(x) for x in response.data.splitlines()], [{'delta': 'Hi'}, {'done': True}])
         args = models.generate_content_stream.call_args.kwargs
-        self.assertIn('venting', args['config'].system_instruction)
+        self.assertNotIn('private note', args['contents'][0].parts[0].text)
+        self.assertNotIn('Selected default', args['config'].system_instruction)
         self.assertNotIn('private note', args['config'].system_instruction)
         self.assertIn('my exam', args['contents'][0].parts[0].text)
         failed = self.send('again', stream=True).data

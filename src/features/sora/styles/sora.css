@@ -14,7 +14,7 @@
 .sora-avatar { width: 42px; height: 42px; }
 .sora-chat-header strong { display: block; font-size: 15px; }
 .sora-chat-header div > span { display: block; font-size: 13px; color: #75666d; margin-top: 3px; }
-.sora-private-label { margin-left: auto; color: #6d6661; font-size: 13px; }
+
 .sora-messages { height: min(48vh, 470px); min-height: 340px; overflow-y: auto; padding: 27px 28px; overscroll-behavior: contain; }
 .sora-welcome { height: 100%; min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .sora-welcome-icon { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: #f9e9ee; color: #ac5974; margin-bottom: 22px; }
@@ -46,16 +46,8 @@
 .sora-note--safety { margin-top: 6px; }
 .sora-note a { text-decoration: underline; text-underline-offset: 2px; }
 .sora-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-@media (max-width: 600px) { .sora-page { padding: 20px 16px 40px; } .sora-heading { margin: 16px 0 21px; gap: 12px; } .sora-heading-icon { width: 46px; height: 46px; } .sora-heading h1 span { display: block; margin-top: 4px; font-size: 14px; } .sora-chat-header { padding: 13px 15px; } .sora-private-label { display: none; } .sora-messages { padding: 20px 16px; min-height: 340px; } .sora-message-group { max-width: 85%; } .sora-composer { padding: 14px; gap: 8px; } .sora-composer button { width: 50px; padding: 0; } .sora-composer button span { display: none; } .sora-note { text-align: left; } }
+@media (max-width: 600px) { .sora-page { padding: 20px 16px 40px; } .sora-heading { margin: 16px 0 21px; gap: 12px; } .sora-heading-icon { width: 46px; height: 46px; } .sora-heading h1 span { display: block; margin-top: 4px; font-size: 14px; } .sora-chat-header { padding: 13px 15px; }  .sora-messages { padding: 20px 16px; min-height: 340px; } .sora-message-group { max-width: 85%; } .sora-composer { padding: 14px; gap: 8px; } .sora-composer button { width: 50px; padding: 0; } .sora-composer button span { display: none; } .sora-note { text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .sora-dots i { animation: none; } }
-.sora-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 18px; background:#fff8fa; color:#653549; font-size:14px; }
-.sora-tools select, .sora-tools button, .sora-tools textarea { border:1px solid #dfc7d0; border-radius:9px; background:white; color:inherit; padding:9px; font:inherit; }
-.sora-tools button:disabled { opacity:.55; }
-.sora-tools summary, .sora-tools button:enabled, .sora-tools select { cursor:pointer; }
-.sora-tools details[open] { order:3; width:100%; }
-.sora-tools summary { padding:10px 0; }
-.sora-tools textarea { display:block; width:100%; box-sizing:border-box; margin-top:8px; }
-.sora-tools form { line-height:1.55; padding-bottom:8px; }
-.sora-tools button + button { margin-left:10px; }
-.sora-tools > button { margin-left:auto; }
+.sora-clear { margin-left:auto; flex:none; padding:10px 12px; border:1px solid #dfc7d0; background:white; color:#653549; border-radius:9px; font:inherit; font-size:14px; cursor:pointer; }
+.sora-clear:disabled { opacity:.55; cursor:default; }
 .sora-message-group a { color:#823651; display:block; padding:10px 0; }

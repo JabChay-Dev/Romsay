@@ -1,6 +1,6 @@
 import json
 from backend.features.sora.services.scope import explicit_task, redirect
-from backend.features.sora.services.conversation import MODES, urgent_reply
+from backend.features.sora.services.conversation import urgent_reply
 from flask import Blueprint, Response, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -36,22 +36,19 @@ def chat():
         clean.append({'role': message['role'], 'content': content.strip()})
     if clean[-1]['role'] != 'user':
         return jsonify(error='The last message must be from the user.'), 400
-    mode = payload.get('mode', 'auto')
-    note = payload.get('note', '')
     recap = payload.get('recap', '')
-    if (not isinstance(mode, str) or mode not in MODES or not isinstance(note, str)
-            or len(note) > 500 or not isinstance(recap, str) or len(recap) > 2500):
-        return jsonify(error='Invalid conversation settings.'), 400
+    if not isinstance(recap, str) or len(recap) > 2500:
+        return jsonify(error='Invalid chat recap.'), 400
     urgent = urgent_reply(clean[-1]['content'])
     if urgent:
         return jsonify(reply=urgent, safety=True)
     if explicit_task(clean[-1]['content']):
         return jsonify(reply=redirect(clean))
-    context = json.dumps({'saved_note': note, 'earlier_excerpts': recap}, ensure_ascii=False) if note or recap else ''
+    context = json.dumps({'earlier_excerpts': recap}, ensure_ascii=False) if recap else ''
     if payload.get('stream') is True:
         def events():
             try:
-                for chunk in stream_reply(clean, mode, context):
+                for chunk in stream_reply(clean, context):
                     yield json.dumps({'delta': chunk}) + '\n'
                 yield json.dumps({'done': True}) + '\n'
             except (SoraConfigurationError, SoraTimeoutError, SoraProviderError) as exc:
@@ -59,7 +56,7 @@ def chat():
         return Response(events(), mimetype='application/x-ndjson',
                         headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
     try:
-        reply = generate_reply(clean, mode=mode, context=context)
+        reply = generate_reply(clean, context=context)
     except SoraConfigurationError as exc:
         return jsonify(error=str(exc)), 503
     except SoraTimeoutError as exc:

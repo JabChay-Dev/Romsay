@@ -1,4 +1,4 @@
-"""Server-side scope checks shared by every Sora mode and API response format."""
+"""Server-side scope checks shared by both API response formats."""
 import json
 import re
 import unicodedata
@@ -49,7 +49,7 @@ Khmer and romanized Khmer. Use previous turns only to resolve follow-ups."""
 
 
 def within_scope(client, model, messages):
-    # Do not let the caller's mode, recap or saved note authorize a task.
+    # Do not let the caller's recap authorize a task.
     data = {'previous': [m['content'][:400] for m in messages[-5:-1] if m['role'] == 'user'],
             'latest': messages[-1]['content']}
     result = client.models.generate_content(

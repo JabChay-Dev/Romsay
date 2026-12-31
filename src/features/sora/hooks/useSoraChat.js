@@ -5,25 +5,10 @@ export default function useSoraChat() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [mode, setMode] = useState('auto');
-  const [note, setNote] = useState(() => {
-    try { return localStorage.getItem('sora.note') || ''; } catch { return ''; }
-  });
   useEffect(() => {
-    function sync(event) {
-      if (event.key === 'sora.note' || event.key === null) setNote(event.newValue || '');
-    }
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
+    // Remove only the retired Sora note, without reading its contents.
+    try { localStorage.removeItem('sora.note'); } catch { /* Storage disabled. */ }
   }, []);
-  function saveNote(value) {
-    try {
-      if (value) localStorage.setItem('sora.note', value);
-      else localStorage.removeItem('sora.note');
-      setNote(value);
-      setError('');
-    } catch { setError('Cannot update browser storage. Check your privacy settings.'); }
-  }
   const busy = useRef(false);
   async function sendMessage(text) {
     if (!text.trim() || busy.current) return;
@@ -37,7 +22,7 @@ export default function useSoraChat() {
     const id = crypto.randomUUID();
     const { recent, recap } = conversationWindow(active);
     try {
-      await sendSoraMessages(recent, { mode, recap, note }, (content, safety) => {
+      await sendSoraMessages(recent, { recap }, (content, safety) => {
         const response = { id, role: 'assistant', content, safety };
         setMessages(previous => [...previous.filter(m => m.id !== id), response]);
       });
@@ -52,8 +37,7 @@ export default function useSoraChat() {
   function clearChat() {
     if (busy.current) return;
     setMessages([]);
-    setMode('auto');
     setError('');
   }
-  return { messages, loading, error, sendMessage, mode, setMode, note, saveNote, clearChat };
+  return { messages, loading, error, sendMessage, clearChat };
 }

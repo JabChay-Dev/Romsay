@@ -13,13 +13,13 @@ export function getSoraChatUrl(baseUrl = '', isProduction = false) {
   return `${normalizedBaseUrl}/api/sora/chat`;
 }
 
-export async function sendSoraMessages(messages, settings = {}, update) {
+export async function sendSoraMessages(messages, { recap } = {}, update) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 55000);
   try {
     const response = await fetch(getSoraChatUrl(import.meta.env?.VITE_SORA_API_URL || '', import.meta.env?.PROD), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...settings, messages, stream: update ? true : undefined }), signal: controller.signal,
+      body: JSON.stringify({ recap, messages, stream: update ? true : undefined }), signal: controller.signal,
     });
     if (response.ok && response.headers?.get('content-type')?.includes('application/x-ndjson')) {
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
