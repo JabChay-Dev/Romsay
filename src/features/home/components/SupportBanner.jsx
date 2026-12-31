@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { SupportIllustration } from '../components/Illustrations';
+import { SupportIllustration } from './Illustrations';
 export default function SupportBanner() {
   return (
     <section className="support-section" id="support">

@@ -6,9 +6,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --ink: #342b31;
-  --muted: #70646a;
-  --rose: #bd657e;
-  --dark: #36282f;
 }
 * {
   box-sizing: border-box;
@@ -40,18 +37,4 @@ button:focus-visible {
 .container {
   width: min(100% - 96px, 1200px);
   margin: 0 auto;
-}
-.support-loading {
-  min-height: 100vh;
-  padding-top: 32px;
-  color: var(--muted);
-  animation: show-support-status 0s 300ms backwards;
-}
-@keyframes show-support-status {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }

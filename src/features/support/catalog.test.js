@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { providers, matches, labels } from './support.js';
+import { providers, matches, labels } from './catalog.js';
 
 test('public catalog has valid contact formats and bilingual labels', () => {
   assert.equal(new Set(providers.map((p) => p.name)).size, providers.length);
@@ -24,17 +24,8 @@ const sample = {
 };
 const start = Date.parse('2026-12-30T00:00:00+07:00');
 test('combined filters match the same service', () => {
-  assert.ok(
-    matches(
-      sample,
-      { place: 'remote', service: 'therapy', query: 'TEST ភ្នំពេញ' },
-      start,
-    ),
-  );
-  assert.equal(
-    matches(sample, { place: 'remote', service: 'psychiatry' }, start),
-    false,
-  );
+  assert.ok(matches(sample, { place: 'remote', service: 'therapy', query: 'TEST ភ្នំពេញ' }, start));
+  assert.equal(matches(sample, { place: 'remote', service: 'psychiatry' }, start), false);
 });
 test('hide contacts at 90 days Cambodia time', () => {
   const end = start + 90 * 86400000;

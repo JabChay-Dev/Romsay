@@ -6,9 +6,7 @@ function scrollToSection(id) {
   section.tabIndex = -1;
   section.focus({ preventScroll: true });
   section.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'instant'
-      : 'smooth',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   });
 }
 
@@ -39,10 +37,6 @@ export default function HomeLink({ section, onClick, ...props }) {
     scrollToSection(section);
   }
   return (
-    <a
-      {...props}
-      href={home || section === 'top' ? '/' : '/#' + section}
-      onClick={navigate}
-    />
+    <a {...props} href={home || section === 'top' ? '/' : '/#' + section} onClick={navigate} />
   );
 }

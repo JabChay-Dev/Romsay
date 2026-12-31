@@ -72,24 +72,12 @@ export const providers = [
     ],
   },
 ];
-const normalize = (s) =>
-  s.normalize().toLowerCase().replaceAll('\u200b', '').trim();
-export function matches(
-  p,
-  { query = '', type, service, place, language },
-  now,
-) {
+const normalize = (s) => s.normalize().toLowerCase().replaceAll('\u200b', '').trim();
+export function matches(p, { query = '', type, service, place, language }, now) {
   const age = now - Date.parse(p.checked + 'T00:00:00+07:00');
   if (!(age >= 0 && age < 90 * 86400000)) return false;
-  if (
-    (type && type !== p.type) ||
-    (language && !p.languages.includes(language))
-  )
-    return false;
-  if (
-    place === 'remote' &&
-    (!p.phoneService || (service && service !== p.phoneService))
-  )
+  if ((type && type !== p.type) || (language && !p.languages.includes(language))) return false;
+  if (place === 'remote' && (!p.phoneService || (service && service !== p.phoneService)))
     return false;
   if (place && place !== 'remote' && place !== p.place) return false;
   if (service && !p.services.includes(service)) return false;

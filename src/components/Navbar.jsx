@@ -48,22 +48,14 @@ export default function Navbar() {
         hidden={!open}
       >
         {links.map(([label, section]) => (
-          <HomeLink
-            key={section}
-            section={section}
-            onClick={() => setOpen(false)}
-          >
+          <HomeLink key={section} section={section} onClick={() => setOpen(false)}>
             {label}
           </HomeLink>
         ))}
         <span className="language">
           <Globe2 size={16} /> English
         </span>
-        <HomeLink
-          className="button"
-          section="features"
-          onClick={() => setOpen(false)}
-        >
+        <HomeLink className="button" section="features" onClick={() => setOpen(false)}>
           Explore Romsay <ArrowUpRight size={16} />
         </HomeLink>
       </nav>

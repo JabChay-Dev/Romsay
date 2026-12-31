@@ -1,6 +1,6 @@
-import HomeLink from '../components/HomeLink';
+import HomeLink from '../../../components/HomeLink';
 import { ArrowDown, ArrowUpRight, Heart } from 'lucide-react';
-import { HeroIllustration } from '../components/Illustrations';
+import { HeroIllustration } from './Illustrations';
 export default function Hero() {
   return (
     <section className="hero" id="top">

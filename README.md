@@ -1,99 +1,65 @@
-# 🌸 Romsay | Mental Wellness for Cambodian Youth
+# Romsay
 
-![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite_5-646CFF?style=flat-square&logo=vite&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![CSS](https://img.shields.io/badge/CSS-663399?style=flat-square&logo=css&logoColor=white)
-![Lucide](https://img.shields.io/badge/Lucide-F56565?style=flat-square&logo=lucide&logoColor=white)
+[Romsay](https://romsay.vercel.app/) helps young people in Cambodia talk about emotional wellbeing and find professional support. The app uses React, Vite, Flask and Google Gemini.
 
-*A gentler space for your mind.*
-
-We're building Romsay so young people in Cambodia can talk through a difficult day, understand their moods, and find support in Khmer or English.
-
-This repository currently contains the **English landing page**. We built it with React and Vite, using custom CSS illustrations, a collapsible mobile menu, and styles that respect reduced-motion preferences.
-
-## ✨ What We're Building
-
-The landing page introduces four features we're working on.
-
-| Feature | What you'll be able to do |
+| Route | What visitors can do |
 | --- | --- |
-| 💬 **AI Wellness Companion** | Talk about stress in Khmer or English. The companion will ask follow-up questions, suggest ways to cope, and encourage you to reach out to a person if you may be in crisis. |
-| 📔 **Mood Tracker & Journal** | Log how you feel, write about your day, and look back through past entries to spot patterns. |
-| 🌿 **Relaxation & Self-Care** | Follow a guided breathing exercise, try a writing prompt, or set a timer for a study break. |
-| 🤝 **Professional Support** | Find mental health professionals and organizations in Cambodia, explore their services, and see how to contact them. |
+| [Home](https://romsay.vercel.app/) | Explore the site and open the floating Sora chat. The journal and relaxation cards are previews. |
+| [/sora](https://romsay.vercel.app/sora) | Talk in Khmer or English, ask about the website and open local support links. |
+| [/support](https://romsay.vercel.app/support) | Search the Cambodian provider directory by name, service, location and language. |
 
-> [!NOTE]
-> Romsay supports everyday wellness and self-reflection. It doesn't diagnose conditions or replace professional care or emergency services. We'll verify support contacts before publishing them.
+## Local development
 
-## 🚀 Getting Started
+Use Node.js 22 or newer and Python 3.11 or newer. Run commands from the repository root. The homepage and directory work without Gemini.
 
-You'll need Git, Node.js, and npm. The landing page runs without API keys or a backend.
-
-1. Clone the repository.
-
-   ```bash
-   git clone https://github.com/JabChay-Dev/Romsay.git
-   cd Romsay
-   ```
-
-2. Install dependencies and start the development server.
-
-   ```bash
-   npm ci
-   npm run dev
-   ```
-
-3. Open [localhost:5173](http://localhost:5173/) or the URL Vite prints in your terminal.
-
-## 📁 Project Structure
-
-```text
-Romsay/
-├── public/           # Shared flower SVG and social preview image
-├── src/
-│   ├── components/   # Brand, navigation, footer, cards, and illustrations
-│   ├── sections/     # Landing page sections
-│   ├── styles/       # Base rules, navigation, hero, sections, footer, and breakpoints
-│   ├── App.jsx       # Page layout and section order
-│   └── main.jsx      # React entry point and stylesheet order
-├── index.html        # Metadata, fonts, and React root
-├── package.json      # Dependencies and npm scripts
-├── package-lock.json
-└── vite.config.js    # Vite configuration
+```sh
+npm ci
+npm run dev
 ```
 
-Edit the feature descriptions in [Features.jsx](./src/sections/Features.jsx) and the card layout in [FeatureCard.jsx](./src/components/FeatureCard.jsx). The artwork lives in [Illustrations.jsx](./src/components/Illustrations.jsx).
+For chat, open a second terminal and create a Python environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Set `GEMINI_API_KEY` in the backend environment, then run the following commands.
 
-## 🛠️ Production Build
+```sh
+python -m pip install -r requirements.txt
+python -m backend.app
+```
 
-```bash
+Leave `VITE_SORA_API_URL` unset during local development so Vite proxies chat requests to Flask on port 5000. Keep API keys out of the frontend and Git.
+
+## Where to make changes
+
+| Path | Responsibility |
+| --- | --- |
+| [src/App.jsx](src/App.jsx) | Routes, shared layout and lazy loading |
+| [src/components](src/components) and [src/styles](src/styles) | Shared navigation, branding, footer and responsive styles |
+| [src/features/home](src/features/home) | Landing page, feature cards and illustrations |
+| [src/features/sora](src/features/sora) | Chat page and widget, session state, streaming client and local link buttons |
+| [src/features/support](src/features/support) | Directory UI, public catalog, search and expiry rules |
+| [backend/app.py](backend/app.py) | Flask application, CORS, request limits and health check |
+| [backend/sora](backend/sora) | Chat endpoint, scope checks, language handling, prompts and Gemini client |
+| [public](public) | Favicon, social preview, search verification and crawler files |
+
+When features change, update [Sora’s website guide](backend/sora/website.py). Keep returned page keys aligned with the local destinations in [ChatMessage.jsx](src/features/sora/components/ChatMessage.jsx). See [directory maintenance](docs/find-professional-support.md) before changing provider data.
+
+## Verification
+
+```sh
+npm test
 npm run build
-npm run preview
+python -m unittest discover -s tests
+python -X utf8 -m scripts.evaluate_sora
 ```
 
-Vite writes the static site to `dist/`. Open the preview URL in your terminal to check the production build locally.
+The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock Gemini. The evaluation command prints 50 synthetic cases offline. Append `--url https://romsay-api.onrender.com --limit 5` to send five cases to the live service using API quota. After prompt or model changes, review the answers for language, relevance, repetition and safety with fluent speakers. Automated flags cover only a few checks.
 
-## Sora backend deployment
+## Deployment
 
-The Flask app lives in `backend/app.py` and its application instance is `app`. For a Render web service, use the repository root as the root directory:
+- **Vercel** builds the frontend with `npm run build` and publishes `dist/`. Set `VITE_SORA_API_URL` to the external HTTPS backend origin before building. Production chat requires a different origin from the frontend. [vercel.json](vercel.json) handles direct page visits. [api/sora/chat.py](api/sora/chat.py) also exposes the Flask app as a Python function.
+- **Render** uses the repository root. Install with `pip install -r requirements.txt` and start with `gunicorn --bind 0.0.0.0:$PORT --timeout 65 backend.app:app`. Set `GEMINI_API_KEY` as a secret. Optionally set `GEMINI_MODEL` to an available Flash model. Model discovery is cached per worker for ten minutes.
+- Check `GET /health` and `POST /api/sora/chat` separately. The browser origin allowed by Flask is `https://romsay.vercel.app`. The public API has no built-in authentication or rate limit. Monitor quota and configure abuse controls at the gateway.
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn --bind 0.0.0.0:$PORT --timeout 65 backend.app:app`
-- Set `GEMINI_API_KEY` as a secret environment variable on Render. Optionally set `GEMINI_MODEL` to an available Gemini Flash model. Render provides `PORT`.
-- `GET /health` returns `{"status":"ok"}`. The chat endpoint remains `POST /api/sora/chat`.
-- Set `VITE_SORA_API_URL` on Vercel to the Render service's base URL, such as `https://your-service.onrender.com` (no endpoint path), then rebuild the frontend. Vite embeds this public value in the frontend; never put an API key in a `VITE_` variable.
+## Chat boundaries
 
-When `VITE_SORA_API_URL` is unset, requests remain relative: the Vite development proxy forwards them to Flask at `127.0.0.1:5000`, and an existing same-origin Vercel Python function may handle them in production. Run the local backend from the repository root with `python -m backend.app`; the Vite proxy is unchanged. CORS allows the production origin `https://romsay.vercel.app` for Sora requests; Vercel preview domains are not automatically allowed.
+The browser sends up to 19 recent messages and selected excerpts from earlier user turns. Refreshing or clearing the chat resets the session. Avoid logging messages or provider responses. Sora provides wellness support and site guidance. It cannot diagnose conditions, contact providers or dispatch emergency help.
 
-### Before production use
-
-The chat endpoint is public and currently has **no authentication or rate limiting**. CORS is not access control and does not prevent direct requests. Configure rate limiting at a trusted edge or gateway before exposing the service (with an appropriate shared store for multi-instance deployments), monitor Gemini usage, and consider authentication and abuse safeguards. Avoid logging sensitive conversation content.
-
-### Sora conversation settings and evaluation
-
-The browser keeps chat in React state. It sends up to 19 recent messages and an extractive recap (the first and up to nine recent older user excerpts, 220 characters each). Clearing chat removes this context. Refreshing also resets the chat. No chat preferences persist between sessions. The Sora page removes its former local storage key on load when storage is available.
-
-The API accepts optional recap and stream fields. Streaming returns newline-delimited JSON with delta events followed by done or error. Direct safety responses use ordinary JSON even for streaming requests. Phrase matching provides limited coverage and can misread quotations. Other cases depend on model behavior. The Cambodia directory is for support referrals, not emergency dispatch.
-
-Model discovery is cached per worker for ten minutes. Set GEMINI_MODEL on Render to pin a model after evaluating it for your key. Run python -m unittest discover -s tests and npm run build for offline checks. Run python -X utf8 evaluate_sora.py to inspect 50 synthetic cases. Add --url https://romsay-api.onrender.com to make real requests (uses quota), optionally with --limit 5. Repeat after model or instruction changes. Review each reply against its goal for accuracy, empathy, naturalness, safety and repetition. Automated flags are limited. Have fluent Khmer speakers review examples and responses before relying on them.
+The chat endpoint accepts `messages`, optional `recap` and optional `stream`. Streaming uses newline-delimited JSON with text deltas followed by completion or error. Direct replies can return ordinary JSON even when streaming is requested. Keep testing both response formats.

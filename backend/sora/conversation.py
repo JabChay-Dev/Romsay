@@ -1,0 +1,57 @@
+import re
+import unicodedata
+
+KHMER = re.compile(r"[\u1780-\u17ff]")
+
+ROMANIZED = re.compile(r"\b(?:sok sabay|ot ey te|chong slab|(?:nhom|knyom|khnhom) hot nas)\b", re.I)
+
+
+def unsupported_script(text):
+    # Allow Khmer, English, punctuation, numbers and emoji sequences.
+    for char in text:
+        if char.isascii() or KHMER.fullmatch(char) or char in "\ufe0f\ufe0e\u20e3":
+            continue
+        if unicodedata.category(char)[0] in ("L", "M"):
+            return True
+    return False
+
+
+def reply_language(messages):
+    for message in reversed(messages):
+        if message["role"] != "user":
+            continue
+        text = message["content"]
+        if KHMER.search(text) or ROMANIZED.search(text):
+            return "Khmer"
+        if re.search("[a-z]", text, re.I):
+            return "English"
+    return "English"
+
+
+# Fast path for direct disclosures even when the provider is unavailable.
+DIRECT = re.compile(
+    r"\bi\s+(?:(?:might|may|will|could|want to|plan to|am going to|am about to)\s+"
+    r"(?:kill myself|hurt myself|end my life|die|harm myself|commit suicide)"
+    r"|(?:just )?overdosed|can['’]?t keep myself safe)\b"
+    r"|\bi['’]m (?:suicidal|going to kill myself|about to hurt myself)\b"
+    r"|ខ្ញុំ(?:ចង់|នឹង|ប្រហែលជា)(?:ស្លាប់|សម្លាប់ខ្លួន|ធ្វើបាបខ្លួនឯង)"
+    r"|\b(?:khnhom|khnhum|nhom|knyom) chong slab\b",
+    re.I,
+)
+
+
+def urgent_reply(text):
+    normalized = re.sub(r"(?<=[\u1780-\u17ff])[\s\u200b]+(?=[\u1780-\u17ff])", "", text)
+    if not DIRECT.search(" ".join(normalized.split())):
+        return None
+    if re.search(r"[\u1780-\u17ff]|chong slab", text, re.I):
+        return (
+            "អរគុណដែលបានប្រាប់ខ្ញុំ។ តើអ្នកមានសុវត្ថិភាពទេឥឡូវនេះ? "
+            "បើអ្នកអាចធ្វើបាបខ្លួនឯងឆាប់ៗនេះ ឬបានធ្វើបាបខ្លួនរួចហើយ សូមទាក់ទងសេវាសង្គ្រោះបន្ទាន់ក្នុងតំបន់ ឬទៅមន្ទីរពេទ្យជាបន្ទាន់។ "
+            "សូមហៅមនុស្សដែលអ្នកទុកចិត្តឱ្យនៅជាមួយអ្នក ហើយនៅឱ្យឆ្ងាយពីអ្វីដែលអាចបង្កគ្រោះថ្នាក់។"
+        )
+    return (
+        "Thank you for telling me. Are you safe right now? If you might act soon or have already harmed yourself, "
+        "call local emergency services or go to the nearest emergency department now. "
+        "Ask someone you trust to stay with you and move away from anything you could use to hurt yourself."
+    )

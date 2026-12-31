@@ -275,17 +275,12 @@
 .support-copy h2 {
   max-width: 530px;
 }
-.support-copy > p:not(.eyebrow):not(.support-note) {
+.support-copy > p:not(.eyebrow) {
   max-width: 440px;
   color: #77656d;
   font-size: 14px;
   line-height: 1.8;
   margin: 19px 0 24px;
-}
-.support-copy .support-note {
-  font-size: 11px;
-  color: #816a74;
-  margin: 11px 0 0;
 }
 .support-art {
   position: relative;

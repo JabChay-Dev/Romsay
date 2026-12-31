@@ -3,8 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/base.css';
 import './styles/navigation.css';
-import './styles/hero.css';
-import './styles/sections.css';
+import './features/home/styles/hero.css';
+import './features/home/styles/sections.css';
 import './styles/footer.css';
 import './styles/responsive.css';
 

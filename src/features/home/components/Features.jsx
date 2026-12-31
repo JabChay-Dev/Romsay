@@ -1,5 +1,4 @@
-import { MessageCircleHeart, NotebookPen, Flower2, HandHeart } from 'lucide-react';
-import FeatureCard from '../components/FeatureCard';
+import { ArrowUpRight, MessageCircleHeart, NotebookPen, Flower2, HandHeart } from 'lucide-react';
 
 const features = [
   {
@@ -69,5 +68,27 @@ export default function Features() {
         </p>
       </div>
     </section>
+  );
+}
+
+function FeatureCard({ icon: Icon, title, description, label, variant, number, href }) {
+  const Tag = href ? 'a' : 'article';
+  return (
+    <Tag href={href} className={`feature-card feature-card--${variant}`}>
+      <div className="card-top">
+        <div className="feature-icon">
+          <Icon size={25} strokeWidth={1.6} />
+        </div>
+        <span className="card-number">{number}</span>
+      </div>
+      <div className="card-content">
+        <span className="card-label">{label}</span>
+        <h3>{title}</h3>
+        <p>{description}</p>
+      </div>
+      <div className="card-arrow" aria-hidden="true">
+        <ArrowUpRight size={18} />
+      </div>
+    </Tag>
   );
 }

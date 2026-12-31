@@ -9,8 +9,8 @@ import {
   ArrowUpRight,
   ChevronDown,
 } from 'lucide-react';
-import { providers, labels, matches } from '../lib/support';
-import '../styles/directory.css';
+import { providers, labels, matches } from './catalog';
+import './directory.css';
 
 const filters = [
   ['type', 'Provider', ['clinic', 'person']],
@@ -56,8 +56,7 @@ function Card({ p }) {
           Details & source <ChevronDown size={16} />
         </summary>
         <p>
-          {label(p.place)} ·{' '}
-          {p.languages.map(label).join(', ') || 'Ask about languages'}
+          {label(p.place)} · {p.languages.map(label).join(', ') || 'Ask about languages'}
         </p>
         <p>Ask about fees and appointment times.</p>
         {p.email && <a href={'mailto:' + p.email}>{p.email}</a>}
@@ -104,12 +103,7 @@ export default function SupportDirectory() {
     .sort((a, b) => a.name.localeCompare(b.name));
   const search = 'Search by name or service';
   return (
-    <section
-      id="support"
-      className="directory container"
-
-      aria-labelledby="directory-title"
-    >
+    <section id="support" className="directory container" aria-labelledby="directory-title">
       <div className="dir-row">
         <p className="eyebrow">
           <span className="eyebrow-line" />
@@ -119,10 +113,7 @@ export default function SupportDirectory() {
       <h1 id="directory-title">
         Find <em>professional support</em>
       </h1>
-      <p>
-        Explore mental health services in Phnom Penh or find counselling by
-        phone.
-      </p>
+      <p>Explore mental health services in Phnom Penh or find counselling by phone.</p>
       <div className="filters">
         <label>
           <Search size={19} />
@@ -164,8 +155,8 @@ export default function SupportDirectory() {
         </p>
       )}
       <p className="dir-note">
-        We checked published contact details, not credentials or availability.
-        Romsay does not monitor calls or provide emergency response.
+        We checked published contact details, not credentials or availability. Romsay does not
+        monitor calls or provide emergency response.
       </p>
     </section>
   );

@@ -1,4 +1,3 @@
-// Decorative, CSS-built illustrations keep the mockup self-contained.
 export function HeroIllustration() {
   return (
     <div className="hero-art" aria-hidden="true">
