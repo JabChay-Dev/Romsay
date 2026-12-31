@@ -26,7 +26,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
             <span className="sora-welcome-icon"><MessageCircleHeart size={31} strokeWidth={1.5} aria-hidden="true" /></span>
             <p className="sora-welcome-eyebrow">WELCOME TO SORA</p>
             <h2>A gentle place to begin.</h2>
-            <p>Hi, I'm Sora. I'm here for mental wellness conversations only. We can talk about your day, your feelings, or ways to cope. What's on your mind?</p>
+            <p>Hi, I'm Sora. We can talk about how you're feeling, or I can help you find your way around Romsay. What's on your mind?</p>
           </div>
         ) : messages.map(message => <ChatMessage key={message.id} message={message} />)}
         {loading && messages.at(-1)?.role === 'user' && <TypingIndicator />}

@@ -22,8 +22,8 @@ export default function useSoraChat() {
     const id = crypto.randomUUID();
     const { recent, recap } = conversationWindow(active);
     try {
-      await sendSoraMessages(recent, { recap }, (content, safety) => {
-        const response = { id, role: 'assistant', content, safety };
+      await sendSoraMessages(recent, { recap }, (content, safety, page) => {
+        const response = { id, role: 'assistant', content, safety, page };
         setMessages(previous => [...previous.filter(m => m.id !== id), response]);
       });
     } catch (err) {

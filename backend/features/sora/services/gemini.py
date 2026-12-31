@@ -8,6 +8,7 @@ import httpx
 from google import genai
 from google.genai import types
 
+from .website import SITE_GUIDE
 from .scope import redirect, within_scope
 from .conversation import KHMER, instruction, reply_language, unsupported_script
 
@@ -103,7 +104,7 @@ def stream_reply(messages, context='', streaming=True):
                         return
                     approved = True
                 args = dict(model=model, contents=contents,
-                            config=types.GenerateContentConfig(system_instruction=instruction(language)))
+                            config=types.GenerateContentConfig(system_instruction=SITE_GUIDE + instruction(language)))
                 chunks = (client.models.generate_content_stream(**args) if streaming
                           else [client.models.generate_content(**args)])
                 length = 0

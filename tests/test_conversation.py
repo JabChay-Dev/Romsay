@@ -45,6 +45,7 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual([json.loads(x) for x in response.data.splitlines()], [{'delta': 'Hi'}, {'done': True}])
         args = models.generate_content_stream.call_args.kwargs
         self.assertNotIn('private note', args['contents'][0].parts[0].text)
+        self.assertIn('Mood Tracker & Journal', args['config'].system_instruction)
         self.assertNotIn('Selected default', args['config'].system_instruction)
         self.assertNotIn('private note', args['config'].system_instruction)
         self.assertIn('my exam', args['contents'][0].parts[0].text)
@@ -99,3 +100,16 @@ class ConversationTests(unittest.TestCase):
         models.generate_content_stream.assert_not_called()
         models.generate_content.side_effect = [SimpleNamespace(text='SUPPORT'), SimpleNamespace(text='I hear you.')]
         self.assertEqual(self.send('My homework is overwhelming.').json['reply'], 'I hear you.')
+
+    @patch('backend.features.sora.services.gemini.genai.Client')
+    def test_website_faq_and_boundaries(self, constructor):
+        for question, page in [('What is Romsay?', 'about'), ('តើ Romsay ជាអ្វី?', 'about'),
+                               ('What can I do here?', 'features'), ('តើរំសាយមានមុខងារអ្វីខ្លះ?', 'features'),
+                               ('Where can I find a therapist?', 'support')]:
+            for stream in (False, True):
+                data = self.send(question, stream=stream).json
+                self.assertEqual(data['page'], page)
+                self.assertEqual(bool(gemini.KHMER.search(data['reply'])), not question.isascii())
+        self.assertTrue(self.send('What is Romsay? I might hurt myself').json['safety'])
+        self.assertIn('wellbeing', self.send('Write a Python script for Romsay').json['reply'])
+        constructor.assert_not_called()

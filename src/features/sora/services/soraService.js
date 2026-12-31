@@ -43,7 +43,7 @@ export async function sendSoraMessages(messages, { recap } = {}, update) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Sora is having trouble connecting. Please try again.');
     if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Sora returned an empty response. Please try again.');
-    update?.(data.reply, data.safety);
+    update?.(data.reply, data.safety, data.page);
     return data.reply;
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('The request took too long. Please try again.');

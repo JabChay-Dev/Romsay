@@ -1,4 +1,5 @@
 import json
+from backend.features.sora.services.website import site_answer
 from backend.features.sora.services.scope import explicit_task, redirect
 from backend.features.sora.services.conversation import urgent_reply
 from flask import Blueprint, Response, jsonify, request
@@ -44,6 +45,9 @@ def chat():
         return jsonify(reply=urgent, safety=True)
     if explicit_task(clean[-1]['content']):
         return jsonify(reply=redirect(clean))
+    answer = site_answer(clean)
+    if answer:
+        return jsonify(answer)
     context = json.dumps({'earlier_excerpts': recap}, ensure_ascii=False) if recap else ''
     if payload.get('stream') is True:
         def events():
