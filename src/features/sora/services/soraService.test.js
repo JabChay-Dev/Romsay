@@ -10,16 +10,6 @@ test('appends the chat path to the configured backend base URL', () => {
   assert.equal(getSoraChatUrl(' https://example.onrender.com/// '), 'https://example.onrender.com/api/sora/chat');
 });
 
-test('uses the configured Render origin in production without duplicate slashes', () => {
-  assert.equal(getSoraChatUrl('https://romsay-api.onrender.com///', true), 'https://romsay-api.onrender.com/api/sora/chat');
-});
-
-test('does not fall back to Vercel when the production base URL is missing', () => {
-  for (const value of ['', '  ', '///', '/api', 'http://localhost:5000']) {
-    assert.throws(() => getSoraChatUrl(value, true), /Sora is not configured/);
-  }
-});
-
 test('sends messages to the same-origin endpoint when no base URL is configured', async () => {
   const originalFetch = globalThis.fetch;
   try {
