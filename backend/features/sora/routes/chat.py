@@ -1,8 +1,11 @@
+import json
+from flask import Response
+from backend.features.sora.services.conversation import MODES, urgent_reply
 from flask import Blueprint, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from backend.features.sora.services.gemini import (
-    generate_reply, SoraConfigurationError, SoraProviderError, SoraTimeoutError,
+    generate_reply, stream_reply, SoraConfigurationError, SoraProviderError, SoraTimeoutError,
 )
 
 sora = Blueprint('sora', __name__, url_prefix='/api/sora')
@@ -33,8 +36,28 @@ def chat():
         clean.append({'role': message['role'], 'content': content.strip()})
     if clean[-1]['role'] != 'user':
         return jsonify(error='The last message must be from the user.'), 400
+    mode = payload.get('mode', 'auto')
+    note = payload.get('note', '')
+    recap = payload.get('recap', '')
+    if (not isinstance(mode, str) or mode not in MODES or not isinstance(note, str)
+            or len(note) > 500 or not isinstance(recap, str) or len(recap) > 2500):
+        return jsonify(error='Invalid conversation settings.'), 400
+    urgent = urgent_reply(clean[-1]['content'])
+    if urgent:
+        return jsonify(reply=urgent, safety=True)
+    context = json.dumps({'saved_note': note, 'earlier_excerpts': recap}, ensure_ascii=False) if note or recap else ''
+    if payload.get('stream') is True:
+        def events():
+            try:
+                for chunk in stream_reply(clean, mode, context):
+                    yield json.dumps({'delta': chunk}) + '\n'
+                yield json.dumps({'done': True}) + '\n'
+            except (SoraConfigurationError, SoraTimeoutError, SoraProviderError) as exc:
+                yield json.dumps({'error': str(exc)}) + '\n'
+        return Response(events(), mimetype='application/x-ndjson',
+                        headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
     try:
-        reply = generate_reply(clean)
+        reply = generate_reply(clean, mode=mode, context=context)
     except SoraConfigurationError as exc:
         return jsonify(error=str(exc)), 503
     except SoraTimeoutError as exc:

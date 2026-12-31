@@ -89,3 +89,11 @@ When `VITE_SORA_API_URL` is unset, requests remain relative: the Vite developmen
 ### Before production use
 
 The chat endpoint is public and currently has **no authentication or rate limiting**. CORS is not access control and does not prevent direct requests. Configure rate limiting at a trusted edge or gateway before exposing the service (with an appropriate shared store for multi-instance deployments), monitor Gemini usage, and consider authentication and abuse safeguards. Avoid logging sensitive conversation content.
+
+### Sora conversation settings and evaluation
+
+The browser keeps chat in React state. It sends up to 19 recent messages and an extractive recap (the first and up to nine recent older user excerpts, 220 characters each). Clearing chat removes this context. Only an explicitly saved note persists in local storage on this browser profile. Delete it separately. Deleting a note cannot retract past requests. Changing modes does not clear context.
+
+The API accepts optional mode, recap, note and stream fields. Streaming returns newline-delimited JSON with delta events followed by done or error. Direct safety responses use ordinary JSON even for streaming requests. Phrase matching provides limited coverage and can misread quotations. Other cases depend on model behavior. The Cambodia directory is for support referrals, not emergency dispatch.
+
+Model discovery is cached per worker for ten minutes. Set GEMINI_MODEL on Render to pin a model after evaluating it for your key. Run python -m unittest discover -s tests and npm run build for offline checks. Run python -X utf8 evaluate_sora.py to inspect 50 synthetic cases. Add --url https://romsay-api.onrender.com to make real requests (uses quota), optionally with --limit 5. Repeat after model or instruction changes. Review each reply against its goal for accuracy, empathy, naturalness, safety and repetition. Automated flags are limited. Have fluent Khmer speakers review examples and responses before relying on them.

@@ -41,7 +41,7 @@ class PersonalityIntegrationTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json, {'reply': reply})
                 kwargs = gemini.models.generate_content.call_args.kwargs
-                self.assertEqual(kwargs['config'].system_instruction, SYSTEM_INSTRUCTION)
+                self.assertIn(SYSTEM_INSTRUCTION, kwargs['config'].system_instruction)
                 self.assertEqual([c.role for c in kwargs['contents']],
                                  ['model' if m['role'] == 'assistant' else 'user' for m in messages])
                 self.assertEqual([c.parts[0].text for c in kwargs['contents']],

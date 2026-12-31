@@ -34,3 +34,32 @@ test('sends messages to the same-origin endpoint when no base URL is configured'
     globalThis.fetch = originalFetch;
   }
 });
+test('streams fragmented Khmer and rejects incomplete replies', async t => {
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode('{"delta":"សួស្តី"}\n{"delta":"!"}\n');
+  let complete = true;
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      if (complete) controller.enqueue(encoder.encode('{"done":true}\n'));
+      controller.close();
+    },
+  }), { headers: { 'content-type': 'application/x-ndjson' } }));
+  const updates = [];
+  await sendSoraMessages([], {}, text => updates.push(text));
+  assert.deepEqual(updates, ['សួស្តី', 'សួស្តី!']);
+  complete = false;
+  await assert.rejects(sendSoraMessages([], {}, () => {}), /interrupted/);
+});
+
+test('keeps Khmer history within the server limit and preserves the first user detail', async () => {
+  const { conversationWindow } = await import('./soraService.js');
+  const turns = Array.from({ length: 41 }, (_, i) => ({
+    role: i % 2 ? 'assistant' : 'user', content: i === 0 ? 'Dara' : 'ក'.repeat(4000),
+  }));
+  const { recent, recap } = conversationWindow(turns);
+  assert.ok(recap.startsWith('Dara'));
+  assert.equal(recent.length % 2, 1);
+  assert.equal(recent[0].role, 'user');
+  assert.ok(Buffer.byteLength(JSON.stringify({ messages: recent, recap, note: 'ក'.repeat(500) })) < 100000);
+});

@@ -1,4 +1,6 @@
 """Gemini access stays server-side. No chat messages are stored."""
+import logging
+import time
 import os
 import re
 
@@ -6,7 +8,7 @@ import httpx
 from google import genai
 from google.genai import types
 
-from backend.features.sora.prompts.system import SYSTEM_INSTRUCTION
+from .conversation import instruction
 
 
 class SoraConfigurationError(Exception):
@@ -54,26 +56,75 @@ def select_model(client, requested=''):
     return max(models, key=_sort_key).name
 
 
-def generate_reply(messages):
-    api_key = os.environ.get('GEMINI_API_KEY', '').strip()
-    if not api_key:
+_cache = None
+log = logging.getLogger(__name__)
+log.setLevel(logging.INFO)
+
+
+def cached_model(client, key):
+    global _cache
+    requested = os.getenv('GEMINI_MODEL', '').strip()
+    identity = (hash(key), requested)
+    if _cache and _cache[0] == identity and time.monotonic() < _cache[1]:
+        return _cache[2]
+    model = select_model(client, requested)
+    _cache = identity, time.monotonic() + 600, model
+    return model
+
+
+def stream_reply(messages, mode='auto', context='', streaming=True):
+    global _cache
+    key = os.getenv('GEMINI_API_KEY', '').strip()
+    if not key:
         raise SoraConfigurationError('Sora is not configured yet. Please contact the site administrator.')
-    try:
-        # SDK HTTP timeouts are expressed in milliseconds.
-        with genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=20000)) as client:
-            model = select_model(client, os.environ.get('GEMINI_MODEL', '').strip())
-            contents = [types.Content(role='user' if m['role'] == 'user' else 'model', parts=[types.Part.from_text(text=m['content'])]) for m in messages]
-            response = client.models.generate_content(model=model, contents=contents, config=types.GenerateContentConfig(system_instruction=SYSTEM_INSTRUCTION))
-            text = response.text
-            if not text or not text.strip():
-                raise SoraProviderError('Sora could not respond to that message. Please try again.')
-            return text.strip()
-    except SoraConfigurationError:
-        raise
-    except (httpx.TimeoutException, TimeoutError) as exc:
-        raise SoraTimeoutError('Sora took too long to respond. Please try again.') from exc
-    except SoraProviderError:
-        raise
-    except Exception as exc:
-        # Do not expose SDK errors, API keys, or provider response details to clients.
-        raise SoraProviderError('Sora is temporarily unavailable. Please try again.') from exc
+    started = time.monotonic()
+    sent = False
+    contents = []
+    for i, m in enumerate(messages):
+        parts = [types.Part.from_text(text=m['content'])]
+        if not i and context:
+            parts.insert(0, types.Part.from_text(text=context))
+        contents.append(types.Content(role='user' if m['role'] == 'user' else 'model', parts=parts))
+    for attempt in range(2):
+        try:
+            options = types.HttpOptions(timeout=20000, retry_options=types.HttpRetryOptions(attempts=1))
+            with genai.Client(api_key=key, http_options=options) as client:
+                args = dict(model=cached_model(client, key), contents=contents,
+                            config=types.GenerateContentConfig(system_instruction=instruction(mode)))
+                chunks = (client.models.generate_content_stream(**args) if streaming
+                          else [client.models.generate_content(**args)])
+                length = 0
+                for chunk in chunks:
+                    text = chunk.text or ''
+                    if not sent and not text.strip():
+                        continue
+                    if text:
+                        sent = True
+                        yield text[:4000-length]
+                        length += len(text)
+                        if length >= 4000:
+                            break
+                if not sent:
+                    raise SoraProviderError('Sora could not respond to that message. Please try again.')
+                log.info('sora success elapsed_ms=%d', 1000 * (time.monotonic()-started))
+                return
+        except (SoraConfigurationError, SoraProviderError):
+            raise
+        except Exception as exc:
+            code = getattr(exc, 'code', None)
+            timeout = isinstance(exc, (httpx.TimeoutException, TimeoutError))
+            if code == 404:
+                _cache = None
+            log.warning('sora failure type=%s status=%s elapsed_ms=%d', type(exc).__name__,
+                        code if isinstance(code, int) else '-', 1000 * (time.monotonic()-started))
+            if not sent and not attempt and time.monotonic()-started < 8 and (
+                    code in (404, 429, 500, 502, 503, 504) or isinstance(exc, httpx.NetworkError)):
+                time.sleep(0.5)
+                continue
+            if timeout:
+                raise SoraTimeoutError('Sora took too long to respond. Please try again.') from exc
+            raise SoraProviderError('Sora is temporarily unavailable. Please try again.') from exc
+
+
+def generate_reply(messages, **kwargs):
+    return ''.join(stream_reply(messages, streaming=False, **kwargs)).strip()
