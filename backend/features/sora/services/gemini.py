@@ -8,7 +8,11 @@ import httpx
 from google import genai
 from google.genai import types
 
-from .conversation import instruction
+from .conversation import KHMER, THAI, instruction, reply_language
+
+
+class WrongScript(Exception):
+    pass
 
 
 class SoraConfigurationError(Exception):
@@ -77,6 +81,7 @@ def stream_reply(messages, mode='auto', context='', streaming=True):
     key = os.getenv('GEMINI_API_KEY', '').strip()
     if not key:
         raise SoraConfigurationError('Sora is not configured yet. Please contact the site administrator.')
+    language = reply_language(messages)
     started = time.monotonic()
     sent = False
     contents = []
@@ -90,24 +95,42 @@ def stream_reply(messages, mode='auto', context='', streaming=True):
             options = types.HttpOptions(timeout=20000, retry_options=types.HttpRetryOptions(attempts=1))
             with genai.Client(api_key=key, http_options=options) as client:
                 args = dict(model=cached_model(client, key), contents=contents,
-                            config=types.GenerateContentConfig(system_instruction=instruction(mode)))
+                            config=types.GenerateContentConfig(system_instruction=instruction(mode, language)))
                 chunks = (client.models.generate_content_stream(**args) if streaming
                           else [client.models.generate_content(**args)])
                 length = 0
+                prefix = ''
                 for chunk in chunks:
                     text = chunk.text or ''
+                    if THAI.search(text) or (language == 'English' and KHMER.search(text)):
+                        raise WrongScript()
+                    if language == 'Khmer' and not sent:
+                        prefix += text
+                        if not KHMER.search(prefix):
+                            if len(prefix) > 40:
+                                raise WrongScript()
+                            continue
+                        text = prefix
                     if not sent and not text.strip():
                         continue
+
                     if text:
                         sent = True
                         yield text[:4000-length]
                         length += len(text)
                         if length >= 4000:
                             break
+                if not sent and prefix.strip():
+                    raise WrongScript()
                 if not sent:
                     raise SoraProviderError('Sora could not respond to that message. Please try again.')
                 log.info('sora success elapsed_ms=%d', 1000 * (time.monotonic()-started))
                 return
+        except WrongScript:
+            if not sent and not attempt:
+                continue
+            error = ('សូមព្យាយាមម្ដងទៀត។' if language == 'Khmer' else 'Please try again.')
+            raise SoraProviderError(error) from None
         except (SoraConfigurationError, SoraProviderError):
             raise
         except Exception as exc:

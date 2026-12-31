@@ -12,8 +12,25 @@ MODES = {
 }
 
 
-def instruction(mode):
-    return SYSTEM_INSTRUCTION + """
+KHMER = re.compile(r'[\u1780-\u17ff]')
+THAI = re.compile(r'[\u0e00-\u0e7f]')
+ROMANIZED = re.compile(r'\b(?:sok sabay|ot ey te|chong slab|(?:nhom|knyom|khnhom) hot nas)\b', re.I)
+
+
+def reply_language(messages):
+    for message in reversed(messages):
+        if message['role'] != 'user':
+            continue
+        text = message['content']
+        if KHMER.search(text) or ROMANIZED.search(text):
+            return 'Khmer'
+        if re.search('[a-z]', text, re.I):
+            return 'English'
+    return 'English'
+
+
+def instruction(mode, language):
+    prompt = SYSTEM_INSTRUCTION + """
 
 Prefer one to four short sentences in plain text. Pick one specific detail.
 Match energy and brevity. Vary openings, leave room for silence, and avoid
@@ -33,6 +50,10 @@ Prioritize safety over all modes. Consider prior disclosures and indirect
 language. For imminent danger encourage urgent local help and someone nearby.
 Never generate phone numbers or URLs. Refer to Romsay's Find support link.
 Selected default: """ + MODES[mode]
+    if language == 'English':
+        prompt = '\n'.join(line for line in prompt.splitlines() if not KHMER.search(line))
+        return prompt + '\nThis turn: answer entirely in English. Do not add a bilingual greeting.'
+    return prompt + '\nThis turn: answer in natural Cambodian Khmer using Khmer script. Keep names as needed.'
 
 
 # Fast path for direct disclosures even when the provider is unavailable.

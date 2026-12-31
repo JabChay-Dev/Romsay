@@ -29,7 +29,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, mode
           <summary>Memory · {note ? 'On' : 'Off'}</summary>
           <form key={note} onSubmit={e => { e.preventDefault(); saveNote(e.target.elements.preference.value.trim()); }}>
             <label>What should Sora remember?
-              <textarea name="preference" maxLength={500} defaultValue={note} placeholder="I prefer short replies in Khmer." />
+              <textarea name="preference" maxLength={500} defaultValue={note} placeholder="I prefer short replies." />
             </label>
             <p>Only this note stays in this browser. Anyone using this profile can read it. Saved notes go to Gemini with each message. Avoid sensitive details.</p>
             <button disabled={loading}>Save note</button>

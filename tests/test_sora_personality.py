@@ -28,11 +28,11 @@ class PersonalityIntegrationTests(unittest.TestCase):
             ('Khmer emotional', [{'role': 'user', 'content': 'ខ្ញុំមានអារម្មណ៍ឯកាខ្លាំង ហើយចង់និយាយប៉ុណ្ណោះ។'}], 'ខ្ញុំនៅទីនេះស្តាប់អ្នក។ តើមានអ្វីកើតឡើង?'),
             ('English emotional', [{'role': 'user', 'content': 'I feel lonely; I just want someone to listen.'}], 'That sounds lonely. Would you like to tell me more?'),
             ('Mixed emotional', [{'role': 'user', 'content': 'ខ្ញុំ stressed ហើយមិនចង់បាន advice ឥឡូវនេះទេ។'}], 'ខ្ញុំស្តាប់អ្នក។ តើមានអ្វីធ្វើឲ្យអ្នក stressed?'),
-            ('Preference across turns', [
+            ('Switch back to English', [
                 {'role': 'user', 'content': 'Please reply in Khmer.'},
                 {'role': 'assistant', 'content': 'បាន ខ្ញុំនឹងឆ្លើយជាភាសាខ្មែរ។'},
                 {'role': 'user', 'content': 'I had a long day.'},
-            ], 'ថ្ងៃនេះហាក់ដូចជាយូរណាស់សម្រាប់អ្នក។'),
+            ], 'That sounds like a long day.'),
         ]
         for name, messages, reply in scenarios:
             with self.subTest(scenario=name):
@@ -41,7 +41,7 @@ class PersonalityIntegrationTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json, {'reply': reply})
                 kwargs = gemini.models.generate_content.call_args.kwargs
-                self.assertIn(SYSTEM_INSTRUCTION, kwargs['config'].system_instruction)
+                self.assertIn(SYSTEM_INSTRUCTION.strip(), kwargs['config'].system_instruction)
                 self.assertEqual([c.role for c in kwargs['contents']],
                                  ['model' if m['role'] == 'assistant' else 'user' for m in messages])
                 self.assertEqual([c.parts[0].text for c in kwargs['contents']],
@@ -49,7 +49,7 @@ class PersonalityIntegrationTests(unittest.TestCase):
 
     def test_system_instruction_covers_behavior_and_boundaries(self):
         for phrase in ('warm', 'non-judgmental', 'Listen first', 'Khmer', 'English',
-                       'mixed-language', 'stated language and style preference',
+                       'mixed-language', 'latest user message',
                        'not a human therapist', 'emergency services', 'confidentiality'):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase.lower(), SYSTEM_INSTRUCTION.lower())

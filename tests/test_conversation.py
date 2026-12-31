@@ -53,3 +53,20 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(models.generate_content_stream.call_count, 3)
         sleep.assert_called_once()
         models.list.assert_called_once()
+
+    @patch.dict(os.environ, {'GEMINI_API_KEY': 'test', 'GEMINI_MODEL': ''})
+    @patch.object(gemini, '_cache', None)
+    @patch.object(gemini.genai, 'Client')
+    def test_language_switch_and_script_retry(self, constructor):
+        models = constructor.return_value.__enter__.return_value.models
+        models.list.return_value = [SimpleNamespace(name='gemini-3-flash', supported_actions=['generateContent'])]
+        for first, latest, wrong, correct in [
+            ('សួស្តី', 'Hello', 'សួស្តី', 'Hello'),
+            ('Hello', 'សួស្តី', 'Hello', 'សួស្តី'),
+            ('Hello', 'សុខសប្បាយទេ?', '\u0e01', 'សុខសប្បាយ'),
+            ('Hello', 'Good morning', '\u0e01', 'Good morning'),
+        ]:
+            models.generate_content_stream.side_effect = [[SimpleNamespace(text=x)] for x in [wrong, correct]]
+            history = [dict(role='user', content=first), dict(role='assistant', content=first),
+                       dict(role='user', content=latest)]
+            self.assertEqual(list(gemini.stream_reply(history, context=first)), [correct])
