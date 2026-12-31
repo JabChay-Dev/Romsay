@@ -5,6 +5,7 @@ const features = [
   {
     icon: MessageCircleHeart,
     title: 'Sora AI',
+    href: '/sora',
     label: 'A space to talk',
     description:
       'A friendly space to talk things through, in Khmer or English. No judgment, just a listening ear.',
