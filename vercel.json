@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/support", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/support", "destination": "/index.html" },
+    { "source": "/sora", "destination": "/index.html" }
+  ]
 }

@@ -9,16 +9,22 @@ import SupportBanner from './sections/SupportBanner';
 import { lazy, Suspense } from 'react';
 import Footer from './components/Footer';
 
+const SoraPage = lazy(() => import('./features/sora/pages/SoraPage'));
 const SupportDirectory = lazy(() => import('./sections/SupportDirectory'));
 
 export default function App() {
   useHomeSection();
+  const sora = /^\/sora\/?$/.test(window.location.pathname);
   const support = /^\/support\/?$/.test(window.location.pathname);
   return (
     <>
       <Navbar />
       <main>
-        {support ? (
+        {sora ? (
+          <Suspense fallback={<p role="status">Loading Sora…</p>}>
+            <SoraPage />
+          </Suspense>
+        ) : support ? (
           <Suspense fallback={<p role="status">Loading support directory…</p>}>
             <SupportDirectory />
           </Suspense>
