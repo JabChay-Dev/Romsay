@@ -50,4 +50,44 @@
 @media (prefers-reduced-motion: reduce) { .sora-dots i { animation: none; } }
 .sora-clear { margin-left:auto; flex:none; padding:10px 12px; border:1px solid #dfc7d0; background:white; color:#653549; border-radius:9px; font:inherit; font-size:14px; cursor:pointer; }
 .sora-clear:disabled { opacity:.55; cursor:default; }
-.sora-message-group a { color:#823651; display:block; padding:10px 0; }
+.sora-action, .sora-launch {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; background: #9b415f; color: white; font: inherit; font-weight: 700;
+  cursor: pointer; text-decoration: none; line-height: 1.45;
+}
+.sora-action { padding: 10px 14px; min-height: 44px; margin-top: 9px; border-radius: 12px; font-size: 14px; }
+.sora-action svg { flex: none; }
+.sora-action:hover, .sora-launch:hover { background: #80314d; color: white; }
+.sora-widget {
+  --edge: clamp(12px, 3vw, 28px);
+  position: fixed; z-index: 30; right: var(--edge);
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 12px;
+  pointer-events: none; color: #342b31;
+}
+.sora-widget > * { pointer-events: auto; }
+.sora-launch { padding: 0 20px; height: 54px; border-radius: 32px; box-shadow: 0 5px 20px #63243f36; }
+#sora-panel {
+  background: white; border-radius: 22px; border: 1px solid #eadde1; overflow: hidden;
+  width: min(398px, calc(100vw - 2 * var(--edge)));
+  height: min(560px, calc(100dvh - 2 * var(--edge) - 66px - env(safe-area-inset-bottom)));
+  display: flex; flex-direction: column; box-shadow: 0 14px 55px #4e21372e;
+}
+.sora-widget .sora-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; border: none; box-shadow: none; }
+.sora-widget .sora-chat-header { gap: 8px; padding: 10px 12px; min-height: 66px; background: #fff7fa; }
+.sora-widget .sora-clear { padding: 8px; font-size: 13px; }
+.sora-dismiss { border: none; background: transparent; color: #74354e; display: grid; place-items: center; width: 34px; height: 40px; cursor: pointer; }
+.sora-widget .sora-messages { flex: 1; min-height: 0; padding: 16px 14px; }
+.sora-widget .sora-message-group { max-width: 84%; }
+.sora-widget .sora-welcome { height: auto; min-height: 100%; }
+.sora-widget .sora-welcome-icon { width: 52px; height: 52px; margin-bottom: 12px; }
+.sora-widget .sora-welcome h2 { font-size: 21px; }
+.sora-widget .sora-composer { padding: 12px; gap: 8px; }
+.sora-widget .sora-composer button { width: 50px; }
+.sora-widget .sora-composer button span { display: none; }
+.sora-disclosure { font-size: 12px; line-height: 1.45; color: #695962; margin: 0 16px 12px; text-align: center; }
+@media (max-width: 600px), (max-height: 540px) {
+  .sora-launch[aria-expanded=true] { position: absolute; opacity: 0; pointer-events: none; visibility: hidden; }
+  #sora-panel { height: min(560px, calc(100dvh - 2 * var(--edge) - env(safe-area-inset-bottom))); }
+  .sora-widget .sora-chat-header div > span { display: none; }
+}

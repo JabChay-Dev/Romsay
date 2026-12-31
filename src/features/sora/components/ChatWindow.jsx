@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { MessageCircleHeart } from 'lucide-react';
+import { MessageCircleHeart, X } from 'lucide-react';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
 
-export default function ChatWindow({ messages, loading, error, sendMessage, clearChat }) {
+export default function ChatWindow({ messages, loading, error, sendMessage, clearChat, onClose }) {
   const messageList = useRef(null);
   useEffect(() => {
     const list = messageList.current;
@@ -19,7 +19,9 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
   }, []);
   return (
     <section className="sora-chat" aria-label="Chat with Sora">
-      <div className="sora-chat-header"><span className="sora-avatar"><MessageCircleHeart size={20} aria-hidden="true" /></span><div><strong>Sora</strong><span>Your space to talk</span></div><button className="sora-clear" disabled={loading || !messages.length} onClick={clearChat}>Clear chat</button></div>
+      <div className="sora-chat-header"><span className="sora-avatar"><MessageCircleHeart size={20} aria-hidden="true" /></span><div><strong>Sora</strong><span>Your space to talk</span></div><button className="sora-clear" disabled={loading || !messages.length} onClick={clearChat}>Clear chat</button>
+        {onClose && <button className="sora-dismiss" onClick={onClose} aria-label="Minimize chat"><X size={20} /></button>}
+      </div>
       <div ref={messageList} className="sora-messages" aria-live="polite" aria-relevant="additions text">
         {messages.length === 0 ? (
           <div className="sora-welcome">
@@ -32,7 +34,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
         {loading && messages.at(-1)?.role === 'user' && <TypingIndicator />}
       </div>
       {error && <div className="sora-error" role="alert">{error}</div>}
-      <ChatInput onSend={sendMessage} loading={loading} />
+      <ChatInput autoFocus={Boolean(onClose)} onSend={sendMessage} loading={loading} />
     </section>
   );
 }

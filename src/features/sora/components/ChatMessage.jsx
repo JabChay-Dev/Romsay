@@ -1,4 +1,4 @@
-import { MessageCircleHeart } from 'lucide-react';
+import { ArrowUpRight, MessageCircleHeart } from 'lucide-react';
 const pages = new Map([
   ['about', ['/#about', 'About Romsay', 'អំពី Romsay']],
   ['how', ['/#how-it-works', 'How it works', 'របៀបប្រើប្រាស់']],
@@ -15,7 +15,7 @@ export default function ChatMessage({ message }) {
     <div className="sora-message-group">
       <span className="sora-message-label">{isUser ? 'You' : 'Sora'}</span>
       <p className={`sora-bubble ${isUser ? 'sora-bubble--user' : ''}`}>{message.content}</p>
-      {page && <a href={page[0]} target="_blank" rel="noreferrer">{page[khmer ? 2 : 1]}</a>}
+      {page && <a className="sora-action" href={page[0]} target="_blank" rel="noreferrer">{page[khmer ? 2 : 1]} <ArrowUpRight size={17} aria-hidden="true" /></a>}
       {message.failed && <span className="sora-failed">Reply unavailable</span>}
     </div>
   </div>;

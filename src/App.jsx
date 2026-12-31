@@ -9,6 +9,7 @@ import HowItWorks from './sections/HowItWorks';
 import SupportBanner from './sections/SupportBanner';
 import Footer from './components/Footer';
 
+const SoraWidget = lazy(() => import('./features/sora/components/SoraWidget'));
 const SoraPage = lazy(() => import('./features/sora/pages/SoraPage'));
 const SupportDirectory = lazy(() => import('./sections/SupportDirectory'));
 
@@ -40,6 +41,9 @@ export default function App() {
         )}
       </main>
       <Footer />
+      {window.location.pathname === '/' && (
+        <Suspense fallback={null}><SoraWidget /></Suspense>
+      )}
     </>
   );
 }
