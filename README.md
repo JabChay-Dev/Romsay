@@ -68,7 +68,7 @@ python -m pip install -r requirements.txt
 python -m backend.app
 ```
 
-Leave `VITE_SORA_API_URL` unset locally. Vite forwards chat requests to Flask on port 5000. Check the [local health endpoint](http://127.0.0.1:5000/health), then try a conversation on [Sora](http://localhost:5173/sora).
+Complete the Google sign-in and database setup in [docs/google-auth-setup.md](docs/google-auth-setup.md), and set the Supabase frontend and backend environment variables there. Leave `VITE_SORA_API_URL` unset locally. Vite forwards chat requests to Flask on port 5000. Check the [local health endpoint](http://127.0.0.1:5000/health), then try a conversation on [Sora](http://localhost:5173/sora).
 
 </details>
 
@@ -119,7 +119,7 @@ The chat endpoint accepts `messages`, optional `recap` and optional `stream`. St
 
 - **Vercel** builds the frontend with `npm run build` and publishes `dist/`. Set `VITE_SORA_API_URL` to the external HTTPS backend origin before building. Production chat requires a different origin from the frontend. [vercel.json](vercel.json) handles direct page visits. [api/sora/chat.py](api/sora/chat.py) also exposes the Flask app as a Python function.
 - **Render** uses the repository root. Install with `pip install -r requirements.txt` and start with `gunicorn --bind 0.0.0.0:$PORT --timeout 65 backend.app:app`. Set `GEMINI_API_KEY` as a secret. Optionally set `GEMINI_MODEL` to an available Flash model. Model discovery is cached per worker for ten minutes.
-- Check `GET /health` and `POST /api/sora/chat` separately. The browser origin allowed by Flask is `https://romsay.vercel.app`. The public API has no built-in authentication or rate limit. Monitor quota and configure abuse controls at the gateway.
+- Check `GET /health` and `POST /api/sora/chat` separately. The browser origin allowed by Flask is `https://romsay.vercel.app`. The chat API requires a verified Supabase bearer token; it has no built-in rate limit. Monitor quota and configure abuse controls at the gateway.
 
 </details>
 
@@ -147,6 +147,6 @@ The build runs frontend tests before writing `dist/`. Use `npm run preview` to i
 
 ## Privacy and safety
 
-Sora sends up to 19 recent messages and selected excerpts from earlier user messages to Google Gemini. Minimizing the chat keeps it open on the current page. **Clear chat** or refresh the page to reset the browser session. Avoid sharing sensitive details.
+Sora sends up to 19 recent messages and selected excerpts from earlier user messages to Google Gemini. Minimizing the chat keeps it open on the current page. **Clear chat** permanently deletes the current user’s saved conversation messages after confirmation; refreshing retains them. Avoid sharing sensitive details.
 
 Directory searches and filters stay in the browser. Each listing shows when its public contact information was checked. Confirm fees and availability directly with the provider.

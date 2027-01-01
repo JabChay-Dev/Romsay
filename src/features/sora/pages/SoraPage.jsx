@@ -25,8 +25,7 @@ export default function SoraPage() {
         </div>
         <ChatWindow {...chat} />
         <p className="sora-note">
-          Sora sends recent messages and earlier excerpts from this chat to Google Gemini. Refresh
-          or clear the chat to start over.
+          Sora sends recent messages and earlier excerpts from this chat to Google Gemini. Your conversation is saved to your account until you clear it.
         </p>
         <p className="sora-note sora-note--safety">
           Sora is an AI companion, not a therapist or emergency service. If you’re in immediate

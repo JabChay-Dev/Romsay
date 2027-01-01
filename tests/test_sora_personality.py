@@ -14,7 +14,11 @@ from backend.sora.prompts import SYSTEM_INSTRUCTION
 
 class PersonalityIntegrationTests(unittest.TestCase):
     def setUp(self):
+        self.auth_patch = patch("backend.auth.verify_user", return_value={"id": "test-user"})
+        self.auth_patch.start()
+        self.addCleanup(self.auth_patch.stop)
         self.client = create_app().test_client()
+        self.client.environ_base["HTTP_AUTHORIZATION"] = "Bearer test-token"
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key", "GEMINI_MODEL": ""})
     @patch("backend.sora.gemini.within_scope", return_value=True)

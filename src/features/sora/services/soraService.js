@@ -16,7 +16,7 @@ export function getSoraChatUrl(baseUrl = '', isProduction = false) {
   return `${normalizedBaseUrl}/api/sora/chat`;
 }
 
-export async function sendSoraMessages(messages, { recap } = {}, update) {
+export async function sendSoraMessages(messages, { recap, accessToken } = {}, update) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 55000);
   try {
@@ -24,7 +24,7 @@ export async function sendSoraMessages(messages, { recap } = {}, update) {
       getSoraChatUrl(import.meta.env?.VITE_SORA_API_URL || '', import.meta.env?.PROD),
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
         body: JSON.stringify({ recap, messages, stream: update ? true : undefined }),
         signal: controller.signal,
       },

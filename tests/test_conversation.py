@@ -12,7 +12,11 @@ from backend.sora import gemini
 
 class ConversationTests(unittest.TestCase):
     def setUp(self):
+        self.auth_patch = patch("backend.auth.verify_user", return_value={"id": "test-user"})
+        self.auth_patch.start()
+        self.addCleanup(self.auth_patch.stop)
         self.client = create_app().test_client()
+        self.client.environ_base["HTTP_AUTHORIZATION"] = "Bearer test-token"
 
     def send(self, text, **settings):
         return self.client.post(

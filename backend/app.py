@@ -1,7 +1,8 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 from werkzeug.exceptions import RequestEntityTooLarge
 
+from backend.auth import authenticate_api_request
 from backend.sora.routes import sora
 
 
@@ -14,10 +15,15 @@ def create_app():
             r"^/api/sora/chat$": {
                 "origins": ["https://romsay.vercel.app"],
                 "methods": ["POST", "OPTIONS"],
-                "allow_headers": ["Content-Type"],
+                "allow_headers": ["Content-Type", "Authorization"],
             },
         },
     )
+    @app.before_request
+    def protect_api():
+        if (request.path == "/api" or request.path.startswith("/api/")) and request.method != "OPTIONS":
+            return authenticate_api_request()
+
     app.register_blueprint(sora)
 
     @app.get("/health")

@@ -100,3 +100,11 @@ test('attaches a local page to the completed streamed message', async (t) => {
   await sendSoraMessages([{ role: 'user', content: 'Help' }], {}, (...args) => updates.push(args));
   assert.deepEqual(updates.at(-1), ['Here for you.', false, 'support']);
 });
+
+test('sends the access token to the backend', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    assert.equal(options.headers.Authorization, 'Bearer test-access-token');
+    return { ok: true, json: async () => ({ reply: 'Hello' }) };
+  });
+  await sendSoraMessages([{ role: 'user', content: 'Hi' }], { accessToken: 'test-access-token' });
+});
