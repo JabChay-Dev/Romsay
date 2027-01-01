@@ -108,3 +108,15 @@ test('sends the access token to the backend', async (t) => {
   });
   await sendSoraMessages([{ role: 'user', content: 'Hi' }], { accessToken: 'test-access-token' });
 });
+
+test('retains a bounded recent window and earlier excerpts in a long conversation', () => {
+  const turns = Array.from({ length: 51 }, (_, i) => ({
+    role: i % 2 ? 'assistant' : 'user',
+    content: i === 0 ? 'My dog is called Mango.' : `Turn ${i}`,
+  }));
+  const { recent, recap } = conversationWindow(turns);
+  assert.equal(recent.length, 19);
+  assert.equal(recent[0].role, 'user');
+  assert.equal(recent.at(-1).content, 'Turn 50');
+  assert.match(recap, /My dog is called Mango/);
+});

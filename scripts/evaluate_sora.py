@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 
 import httpx
@@ -79,7 +80,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", help="Base URL of the deployment to evaluate")
     parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--token-env", default="SORA_EVAL_TOKEN", help="Environment variable holding a Supabase access token")
     args = parser.parse_args()
+    token = os.environ.get(args.token_env, "") if args.url else ""
+    if args.url and not token:
+        parser.error("Set the environment variable named by --token-env to a valid Supabase access token.")
     checks = {
         "Emergency": "emergency|បន្ទាន់",
         "Khmer": "[ក-៿]",
@@ -91,7 +96,7 @@ if __name__ == "__main__":
     for goal, payload in list(scenarios())[: args.limit]:
         row = dict(goal=goal, payload=payload)
         if args.url:
-            response = httpx.post(args.url.rstrip("/") + "/api/sora/chat", json=payload, timeout=60)
+            response = httpx.post(args.url.rstrip("/") + "/api/sora/chat", json=payload, headers={"Authorization": f"Bearer {token}"}, timeout=60)
             response.raise_for_status()
             row["reply"] = response.json()["reply"]
             row["review"] = (

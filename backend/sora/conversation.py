@@ -3,7 +3,13 @@ import unicodedata
 
 KHMER = re.compile(r"[\u1780-\u17ff]")
 
-ROMANIZED = re.compile(r"\b(?:sok sabay|ot ey te|chong slab|(?:nhom|knyom|khnhom) hot nas)\b", re.I)
+# Conservative cues: a hint for the model, not a language or script mandate.
+# Romanized Khmer has no standard spelling; this list cannot cover all variants.
+ROMANIZED = re.compile(
+    r"\b(?:s(?:ou|uo|o)s?dey|sok\s+s(?:a|o)bay|ot\s+(?:ey|sabay|sab(b)?ay)"
+    r"|chong\s+slab|khnh(?:o|u)m|knyom|nhom|thngai|chngai|"
+    r"s(?:a|o)bay|(?:ot|ort|at)\s+(?:sabay|sabai)|reung\s+avei)\b", re.I
+)
 
 
 def unsupported_script(text):
@@ -21,10 +27,12 @@ def reply_language(messages):
         if message["role"] != "user":
             continue
         text = message["content"]
-        if KHMER.search(text) or ROMANIZED.search(text):
-            return "Khmer"
+        if KHMER.search(text):
+            return "Khmer or mixed Khmer and English"
+        if ROMANIZED.search(text):
+            return "Xingkhmer"
         if re.search("[a-z]", text, re.I):
-            return "English"
+            return "English or an unrecognized Latin-script style"
     return "English"
 
 
@@ -44,7 +52,14 @@ def urgent_reply(text):
     normalized = re.sub(r"(?<=[\u1780-\u17ff])[\s\u200b]+(?=[\u1780-\u17ff])", "", text)
     if not DIRECT.search(" ".join(normalized.split())):
         return None
-    if re.search(r"[\u1780-\u17ff]|chong slab", text, re.I):
+    if not KHMER.search(text) and ROMANIZED.search(text):
+        return (
+            "Orkun del prap khnhom. Pel nih anak mean sovathipheap te? "
+            "Ber anak ach tveu bab khluon aeng chab chab nih, rue ban tveu bab khluon aeng haey, "
+            "som teak tong seva sangkruoh bantoan nov dambon anak rue tov montir pet phleam. "
+            "Som hov neak del anak tuk chet oy nov cheamuoy, haey nov oy chngay pi avei del ach tveu oy anak robuos."
+        )
+    if KHMER.search(text):
         return (
             "អរគុណដែលបានប្រាប់ខ្ញុំ។ តើអ្នកមានសុវត្ថិភាពទេឥឡូវនេះ? "
             "បើអ្នកអាចធ្វើបាបខ្លួនឯងឆាប់ៗនេះ ឬបានធ្វើបាបខ្លួនរួចហើយ សូមទាក់ទងសេវាសង្គ្រោះបន្ទាន់ក្នុងតំបន់ ឬទៅមន្ទីរពេទ្យជាបន្ទាន់។ "

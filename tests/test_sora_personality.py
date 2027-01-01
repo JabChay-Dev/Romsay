@@ -45,6 +45,16 @@ class PersonalityIntegrationTests(unittest.TestCase):
                 "ស្តាប់ទៅរវល់ តែសប្បាយដែរ!",
             ),
             (
+                "Xingkhmer casual",
+                [{"role": "user", "content": "Sousdey Sora, thngai nih anak sok sabay te?"}],
+                "Sousdey! Anak vinh?",
+            ),
+            (
+                "Xingkhmer mixed emotional",
+                [{"role": "user", "content": "Today I feel ot sabay te, khnhom mean pel stress nas."}],
+                "Stress men te. Khnhom nov ti nih sdeab anak.",
+            ),
+            (
                 "Khmer emotional",
                 [{"role": "user", "content": "ខ្ញុំមានអារម្មណ៍ឯកាខ្លាំង ហើយចង់និយាយប៉ុណ្ណោះ។"}],
                 "ខ្ញុំនៅទីនេះស្តាប់អ្នក។ តើមានអ្វីកើតឡើង?",
@@ -58,6 +68,43 @@ class PersonalityIntegrationTests(unittest.TestCase):
                 "Mixed emotional",
                 [{"role": "user", "content": "ខ្ញុំ stressed ហើយមិនចង់បាន advice ឥឡូវនេះទេ។"}],
                 "ខ្ញុំស្តាប់អ្នក។ តើមានអ្វីធ្វើឲ្យអ្នក stressed?",
+            ),
+            (
+                "Academic stress",
+                [{"role": "user", "content": "I failed my exam today."}],
+                "That stings. What was the exam like?",
+            ),
+            (
+                "Relationship problems",
+                [{"role": "user", "content": "I think my girlfriend is losing interest in me."}],
+                "What has changed recently?",
+            ),
+            (
+                "Venting without questions or advice",
+                [{"role": "user", "content": "I'm tired of everything. Please listen, no advice or questions."}],
+                "You can just let it out. I'm listening.",
+            ),
+            (
+                "Advice requested",
+                [{"role": "user", "content": "Can you suggest a way to start studying?"}],
+                "You could try starting with one small topic.",
+            ),
+            (
+                "Loneliness",
+                [{"role": "user", "content": "I feel lonely tonight."}],
+                "I'm here to talk with you.",
+            ),
+            (
+                "Random topic",
+                [{"role": "user", "content": "I played games all night yesterday."}],
+                "Haha, what were you playing?",
+            ),
+            (
+                "Available conversation memory",
+                [{"role": "user", "content": "My dog is called Mango."},
+                 {"role": "assistant", "content": "Mango is a great name."},
+                 {"role": "user", "content": "What is my dog called?"}],
+                "Mango!",
             ),
             (
                 "Switch back to English",
@@ -92,9 +139,9 @@ class PersonalityIntegrationTests(unittest.TestCase):
             "Listen first",
             "Khmer",
             "English",
-            "mixed-language",
+            "code-switching",
             "latest user message",
-            "not a human therapist",
+            "not a licensed therapist",
             "emergency services",
             "confidentiality",
         ):

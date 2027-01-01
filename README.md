@@ -141,7 +141,7 @@ python -m unittest discover -s tests
 python -X utf8 -m scripts.evaluate_sora
 ```
 
-The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock Gemini. The evaluation command prints 50 synthetic cases offline. Append `--url https://romsay-api.onrender.com --limit 5` to send five cases to the live service using API quota. After prompt or model changes, review the answers for language, relevance, repetition and safety with fluent speakers. Automated flags cover only a few checks.
+The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock Gemini. The evaluation command prints 50 synthetic cases offline. To evaluate an authorized deployment, set `SORA_EVAL_TOKEN` in your environment to a valid Supabase access token and append `--url <your-authorized-backend-url> --limit 5`; this uses API quota. Never share the token in chat or source files. See [the evaluation plan](docs/SORA_EVALUATION.md) for language, relevance, repetition and safety review. Automated flags cover only a few checks.
 
 </details>
 

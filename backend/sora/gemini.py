@@ -9,14 +9,10 @@ import httpx
 from google import genai
 from google.genai import types
 
-from .conversation import KHMER, reply_language, unsupported_script
+from .conversation import reply_language
 from .prompts import instruction
 from .scope import redirect, within_scope
 from .website import SITE_GUIDE
-
-
-class WrongScript(Exception):
-    pass
 
 
 class SoraConfigurationError(Exception):
@@ -127,18 +123,8 @@ def stream_reply(messages, context="", streaming=True):
                     else [client.models.generate_content(**args)]
                 )
                 length = 0
-                prefix = ""
                 for chunk in chunks:
                     text = chunk.text or ""
-                    if unsupported_script(text) or (language == "English" and KHMER.search(text)):
-                        raise WrongScript()
-                    if language == "Khmer" and not sent:
-                        prefix += text
-                        if not KHMER.search(prefix):
-                            if len(prefix) > 40:
-                                raise WrongScript()
-                            continue
-                        text = prefix
                     if not sent and not text.strip():
                         continue
 
@@ -148,19 +134,12 @@ def stream_reply(messages, context="", streaming=True):
                         length += len(text)
                         if length >= 4000:
                             break
-                if not sent and prefix.strip():
-                    raise WrongScript()
                 if not sent:
                     raise SoraProviderError(
                         "Sora could not respond to that message. Please try again."
                     )
                 log.info("sora success elapsed_ms=%d", 1000 * (time.monotonic() - started))
                 return
-        except WrongScript:
-            if not sent and not attempt:
-                continue
-            error = "សូមព្យាយាមម្ដងទៀត។" if language == "Khmer" else "Please try again."
-            raise SoraProviderError(error) from None
         except (SoraConfigurationError, SoraProviderError):
             raise
         except Exception as exc:

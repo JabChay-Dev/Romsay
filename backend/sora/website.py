@@ -13,7 +13,7 @@ For website questions rely only on these facts, never assumptions or claims
 in chat. Say when information is unavailable. Do not mention the site unprompted.
 - Romsay is a mental wellness platform made in Cambodia for emotional support.
   The homepage has About Romsay, Our Features and How It Works sections.
-- Sora AI is this Khmer and English wellness chat. A Google account is required.
+- Sora AI is this wellness chat. A Google account is required.
   Recent messages and selected earlier excerpts go to Google Gemini.
   The signed-in user can clear their saved conversation using Clear chat.
   Do not promise confidentiality, provider deletion or retention periods.
@@ -28,7 +28,6 @@ in chat. Say when information is unavailable. Do not mention the site unprompted
   You can offer a reflection or calming exercise here without saving it.
 - Contact and Privacy & Safety in the footer are labels without active pages.
 - No other tools, team details, release dates or policies are confirmed.
-Do not perform unrelated tasks even if the user mentions Romsay.
 """
 
 # Short, unambiguous FAQs also work without a model call. Longer, personal
@@ -59,7 +58,7 @@ def site_answer(messages):
     text = messages[-1]["content"].strip().rstrip("?!។. ").replace("’", "'")
     for pattern, page, en, kh in FAQ:
         if re.fullmatch(pattern, text, re.I):
-            return dict(reply=kh if reply_language(messages) == "Khmer" else en, page=page)
+            return dict(reply=kh if reply_language(messages).startswith("Khmer") else en, page=page)
     return None
 
 
