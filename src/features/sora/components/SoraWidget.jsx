@@ -3,8 +3,20 @@ import { MessageCircleHeart, X } from 'lucide-react';
 import ChatWindow from './ChatWindow';
 import useSoraChat from '../hooks/useSoraChat';
 import '../styles/sora.css';
+import { useAuth } from '../../../auth/AuthContext';
 
 export default function SoraWidget() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return (
+    <aside className="sora-widget" aria-label="Sora AI">
+      <a className="sora-launch" href="/sora"><MessageCircleHeart aria-hidden="true" />Sora AI</a>
+    </aside>
+  );
+  return <SignedInSoraWidget />;
+}
+
+function SignedInSoraWidget() {
   const chat = useSoraChat();
   const [open, setOpen] = useState(false);
   const launcher = useRef(null);

@@ -15,6 +15,7 @@ export default function App() {
   const path = window.location.pathname.replace(/\/$/, '');
   if (path === '/login') return <LoginPage />;
   if (path === '/auth/callback') return <AuthCallback />;
+  if (path === '') return <AppContent path={path} />;
   return <ProtectedRoute><AppContent path={path} /></ProtectedRoute>;
 }
 

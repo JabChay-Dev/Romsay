@@ -14,7 +14,7 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [signOutError, setSignOutError] = useState('');
-  const { user, signOut } = useAuth();
+  const { user, loading, signOut } = useAuth();
   async function handleSignOut() { try { await signOut(); } catch { setSignOutError('Could not sign out. Please try again.'); } }
   return (
     <header className="site-header">
@@ -28,8 +28,8 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="nav-actions">
-          <details className="account-menu"><summary>{user?.user_metadata?.avatar_url && <img src={user.user_metadata.avatar_url} alt="" referrerPolicy="no-referrer" />}<span>{user?.user_metadata?.full_name || user?.email || 'Account'}</span></summary>
-            <div className="account-details"><strong>{user?.user_metadata?.full_name || 'Your account'}</strong><div>{user?.email}</div><button onClick={handleSignOut}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</div></details>
+          {!loading && (user ? <details className="account-menu"><summary>{user.user_metadata?.avatar_url && <img src={user.user_metadata.avatar_url} alt="" referrerPolicy="no-referrer" />}<span>{user.user_metadata?.full_name || user.email || 'Account'}</span></summary>
+            <div className="account-details"><strong>{user.user_metadata?.full_name || 'Your account'}</strong><div>{user.email}</div><button onClick={handleSignOut}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</div></details> : <a href="/login">Sign in</a>)}
           <span className="language">
             <Globe2 size={16} /> English
           </span>
@@ -59,7 +59,7 @@ export default function Navbar() {
           </HomeLink>
         ))}
         <span className="language"><Globe2 size={16} /> English</span>
-        <div>{user?.user_metadata?.full_name || "Your account"} · {user?.email}</div><button onClick={handleSignOut}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}
+        {!loading && (user ? <><div>{user.user_metadata?.full_name || 'Your account'} · {user.email}</div><button onClick={handleSignOut}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</> : <a href="/login">Sign in</a>)}
         <HomeLink className="button" section="features" onClick={() => setOpen(false)}>
           Explore Romsay <ArrowUpRight size={16} />
         </HomeLink>

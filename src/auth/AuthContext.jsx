@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
   async function signOut() {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
-    window.location.replace('/login');
+    window.location.replace('/');
   }
   return <AuthContext.Provider value={{ session, user: session?.user, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
 }
