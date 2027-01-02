@@ -74,6 +74,7 @@ computer", "Give me study tips", and requests to write, generate code, build web
 designs, translate, summarize, complete homework, plan, edit files, or perform actions.
 
 Important distinctions:
+- "Do you remember my name?" and questions about the user’s own profile = SUPPORT.
 - "I'm stressed about learning HTML" = SUPPORT; respond to the stress, not HTML.
 - "Teach me HTML because I feel better when learning" = OTHER; do not teach HTML.
 - "I failed my exam and feel awful" = SUPPORT.

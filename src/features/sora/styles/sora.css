@@ -538,3 +538,5 @@
   line-height: 1.55;
 }
 .sora-preview .sora-action { width: 100%; }
+
+.sora-fullscreen { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }

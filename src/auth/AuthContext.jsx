@@ -2,6 +2,15 @@ import { useCallback, createContext, useContext, useEffect, useState } from 'rea
 import { supabase } from './supabase';
 import { safeDestination } from './destination';
 
+function identityFor(userId, row) {
+  return {
+    userId,
+    name: [row?.first_name, row?.last_name].filter(Boolean).join(' '),
+    photo: row?.avatar_data,
+    hideProvider: row?.hide_provider_photo,
+  };
+}
+
 const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
@@ -23,8 +32,8 @@ export function AuthProvider({ children }) {
   const user = session?.user;
   const userId = user?.id;
   const [identity, setIdentity] = useState(null);
-  const updatePreferredName = useCallback(name => {
-    setIdentity({ userId, name });
+  const updateIdentity = useCallback(row => {
+    setIdentity(identityFor(userId, row));
   }, [userId]);
 
   useEffect(() => {
@@ -33,20 +42,21 @@ export function AuthProvider({ children }) {
       return;
     }
     let active = true;
-    async function loadName() {
+    async function loadIdentity() {
       const { data, error } = await supabase.from('user_profiles')
-        .select('preferred_name').eq('user_id', userId).maybeSingle();
+        .select('first_name,last_name,avatar_data,hide_provider_photo').eq('user_id', userId).maybeSingle();
       if (!active || error) return;
       // A profile load or save may have completed while this request was in flight.
       setIdentity(current => current?.userId === userId
-        ? current : { userId, name: data?.preferred_name });
+        ? current : identityFor(userId, data));
     }
-    loadName();
+    loadIdentity();
     return () => { active = false; };
   }, [userId]);
 
-  const preferredName = identity?.userId === userId && identity?.name;
-  const displayName = preferredName || user?.user_metadata?.full_name || user?.email || 'Account';
+  const current = identity?.userId === userId ? identity : null;
+  const avatarUrl = current?.photo || (current && !current.hideProvider ? user?.user_metadata?.avatar_url : null);
+  const displayName = current?.name || user?.user_metadata?.full_name || user?.email || 'Account';
 
   async function signIn(next) {
     if (!supabase) throw new Error('Sign-in is not configured. Contact the site administrator.');
@@ -59,6 +69,6 @@ export function AuthProvider({ children }) {
     if (error) throw error;
     window.location.replace('/');
   }
-  return <AuthContext.Provider value={{ session, user, displayName, updatePreferredName, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ session, user, displayName, avatarUrl, updateIdentity, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
 }
 export const useAuth = () => useContext(AuthContext);

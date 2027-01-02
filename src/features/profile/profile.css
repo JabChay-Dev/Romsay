@@ -54,7 +54,7 @@
 }
 .profile-card section + section, .profile-actions { border-top: 1px solid #f1e5ea; padding-top: 18px; }
 .profile-card label { display: block; color: #483740; font-weight: 600; }
-.profile-card :is(input,select,textarea) {
+.profile-card :is(input:not([type=file],[type=checkbox]),.filter-trigger,textarea) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -68,7 +68,7 @@
   font: 400 16px/1.45 'DM Sans',sans-serif;
   resize: vertical;
 }
-.profile-card :is(input,select,textarea):focus { outline: 2px solid #aa526e; }
+.profile-card :is(input:not([type=file],[type=checkbox]),.filter-trigger,textarea):focus { outline: 2px solid #aa526e; }
 .profile-card small { display: block; text-align: right; color: #76666e; margin: 6px 0 16px; }
 .profile-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
 .profile-actions [role=status] { margin-right: auto; color: #316550; }
@@ -84,3 +84,27 @@
   .profile-actions span:empty { display: none; }
   .profile-actions span { width: 100%; }
 }
+
+.profile-card .filter-trigger { display: flex; }
+.profile-card .filter-trigger[data-state=open] { border-color: #aa526e; }
+.photo-controls, .profile-card .sora-sharing { display: flex; gap: 12px; align-items: center; }
+.photo-controls { flex-wrap: wrap; margin-bottom: 20px; }
+.photo-controls label, .photo-controls button, .birth-date button {
+  position: relative;
+  cursor: pointer;
+  padding: 9px 12px;
+  background: #fcf0f4;
+  color: #883651;
+  border: none;
+  border-radius: 12px;
+  font: 600 14px 'DM Sans',sans-serif;
+}
+.photo-controls input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.photo-controls label:focus-within { outline: 2px solid #aa526e; }
+.birthday { grid-column: 1 / -1; max-width: 360px; font-weight: 600; color: #483740; }
+.birth-date button { float: right; padding: 0 4px; background: transparent; }
+.date-parts { clear: both; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; }
+.date-parts .filter-trigger { padding: 8px; gap: 2px; }
+.profile-card .sora-sharing { align-items: flex-start; }
+.sora-sharing input { accent-color: #963f5d; width: 18px; height: 18px; flex: none; margin: 0; }
+.profile-card .sora-sharing small { text-align: left; font-size: 13px; font-weight: 400; line-height: 1.5; }

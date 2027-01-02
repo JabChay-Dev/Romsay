@@ -1,8 +1,9 @@
+import Dropdown from './Dropdown';
 import Avatar from './Avatar';
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, LogOut, UserRound, Menu, X } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound, Menu, X } from 'lucide-react';
 import usFlag from 'flag-icons/flags/1x1/us.svg';
 import khFlag from 'flag-icons/flags/1x1/kh.svg';
 
@@ -16,52 +17,11 @@ const links = [
   ['Support', 'feature-cards'],
 ];
 function LanguagePicker() {
-  const [expanded, setExpanded] = useState(false);
-  const picker = useRef(null);
-  const trigger = useRef(null);
-
-  useEffect(() => {
-    if (!expanded) return;
-    function dismiss(event) {
-      if (!picker.current?.contains(event.target)) setExpanded(false);
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('focusin', dismiss);
-    };
-  }, [expanded]);
-
-  function close() {
-    setExpanded(false);
-    trigger.current.focus();
-  }
-
   return (
-    <div className="language" ref={picker} onKeyDown={event => {
-      if (expanded && event.key === 'Escape') close();
-    }}>
-      <button
-        type="button"
-        ref={trigger}
-        aria-label="Language, English"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <img src={usFlag} alt="" />
-        <ChevronDown size={15} aria-hidden="true" />
-      </button>
-      {expanded && (
-        <div className="language-options">
-          <button type="button" aria-current="true" onClick={close}>
-            <img src={usFlag} alt="" /> English <Check size={16} aria-hidden="true" />
-          </button>
-          <button type="button" disabled>
-            <img src={khFlag} alt="" /> Khmer <small>Coming soon</small>
-          </button>
-        </div>
-      )}
+    <div className="language">
+      <Dropdown title="Language, English" empty="English" value="" onChange={() => {}}
+        trigger={<img src={usFlag} alt="" />}
+        options={[[ 'kh', <span><img src={khFlag} width="18" alt="" /> Khmer (coming soon)</span>, true ]]} />
     </div>
   );
 }
