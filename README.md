@@ -150,3 +150,9 @@ The build runs frontend tests before writing `dist/`. Use `npm run preview` to i
 Sora sends up to 19 recent messages and selected excerpts from earlier user messages to an external AI service for processing. Minimizing the chat keeps it open on the current page. **Clear chat** permanently deletes the current user’s saved conversation messages after confirmation; refreshing retains them. Avoid sharing sensitive details.
 
 Directory searches and filters stay in the browser. Each listing shows when its public contact information was checked. Confirm fees and availability directly with the provider.
+
+### User profiles
+
+Apply [the user profiles migration](supabase/migrations/20270102094830_user_profiles.sql) once in the Supabase SQL Editor for the project used by the app, or include it in your Supabase CLI migration deployment. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for that project. Restart Vite after changing local environment variables.
+
+Sign in and open **My profile** from the account menu. Save an optional field, reload `/profile`, then clear it and save again. Each profile is keyed to its Supabase Auth user ID. Clearing a field stores SQL NULL. Deleting the Auth user removes the profile.

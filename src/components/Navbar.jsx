@@ -1,7 +1,9 @@
+import Dropdown from './Dropdown';
+import Avatar from './Avatar';
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, LogOut, Menu, X } from 'lucide-react';
+import { LogIn, LogOut, UserRound, Menu, X } from 'lucide-react';
 import usFlag from 'flag-icons/flags/1x1/us.svg';
 import khFlag from 'flag-icons/flags/1x1/kh.svg';
 
@@ -14,61 +16,52 @@ const links = [
   ['How it works', 'how-it-works'],
   ['Support', 'feature-cards'],
 ];
-function LanguagePicker() {
-  const [expanded, setExpanded] = useState(false);
-  const picker = useRef(null);
-  const trigger = useRef(null);
-
-  useEffect(() => {
-    if (!expanded) return;
-    function dismiss(event) {
-      if (!picker.current?.contains(event.target)) setExpanded(false);
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('focusin', dismiss);
-    };
-  }, [expanded]);
-
-  function close() {
-    setExpanded(false);
-    trigger.current.focus();
-  }
-
+function LanguageOption({ flag, name, upcoming }) {
   return (
-    <div className="language" ref={picker} onKeyDown={event => {
-      if (expanded && event.key === 'Escape') close();
-    }}>
-      <button
-        type="button"
-        ref={trigger}
-        aria-label="Language, English"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <img src={usFlag} alt="" />
-        <ChevronDown size={15} aria-hidden="true" />
-      </button>
-      {expanded && (
-        <div className="language-options">
-          <button type="button" aria-current="true" onClick={close}>
-            <img src={usFlag} alt="" /> English <Check size={16} aria-hidden="true" />
-          </button>
-          <button type="button" disabled>
-            <img src={khFlag} alt="" /> Khmer <small>Coming soon</small>
-          </button>
-        </div>
-      )}
+    <span className="language-option">
+      <img src={flag} alt="" />
+      {name}
+      {upcoming && <small>Coming soon</small>}
+    </span>
+  );
+}
+
+function LanguagePicker() {
+  return (
+    <div className="language">
+      <Dropdown title="Language, English" menuClass="language-menu" searchable={false} empty={null} value="en" onChange={() => {}}
+        trigger={<img src={usFlag} alt="" />}
+        options={[
+          ['en', <LanguageOption flag={usFlag} name="English" />, false, 'English'],
+          ['kh', <LanguageOption flag={khFlag} name="Khmer" upcoming />, true, 'Khmer'],
+        ]} />
     </div>
   );
 }
 
 export default function Navbar({ showBack, hideLogin = false }) {
   const [open, setOpen] = useState(false);
-  const { user, loading } = useAuth();
+  const { user, displayName, loading } = useAuth();
   const account = useRef(null);
+  const menuToggle = useRef(null);
+  const menu = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function dismissMenu(event) {
+      if (menu.current?.contains(event.target) || menuToggle.current?.contains(event.target) ||
+          event.target.closest('.language-menu')) return;
+      setOpen(false);
+    }
+    const desktop = window.matchMedia('(min-width: 851px)');
+    const closeMenu = () => setOpen(false);
+    desktop.addEventListener('change', closeMenu);
+    document.addEventListener('pointerdown', dismissMenu);
+    return () => {
+      desktop.removeEventListener('change', closeMenu);
+      document.removeEventListener('pointerdown', dismissMenu);
+    };
+  }, [open]);
 
   useEffect(() => {
     function dismiss(event) {
@@ -85,7 +78,12 @@ export default function Navbar({ showBack, hideLogin = false }) {
   }, []);
 
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={event => {
+      if (open && event.key === 'Escape' && !event.target.closest('.language-menu')) {
+        setOpen(false);
+        menuToggle.current.focus();
+      }
+    }}>
       <div className="nav-wrap container">
         {showBack ? <BackHome /> : <Brand />}
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -97,23 +95,23 @@ export default function Navbar({ showBack, hideLogin = false }) {
         </nav>
         <div className="nav-actions">
           <LanguagePicker />
-          {!loading && (user ? (
-            <details className="account-menu" ref={account} onKeyDown={event => {
+          {!loading && (user || !hideLogin) && (
+            <details className="account-menu" ref={account} onToggle={event => { if (event.currentTarget.open) setOpen(false); }}
+              onKeyDown={event => {
               if (event.key === 'Escape' && account.current.open) {
                 account.current.open = false;
                 account.current.querySelector('summary').focus();
               }
             }}>
-              <summary>
-                <Avatar user={user} />
-                <span>{user.user_metadata?.full_name || user.email || 'Account'}</span>
-                <ChevronDown size={15} aria-hidden="true" />
+              <summary aria-label={user ? `Account menu for ${displayName}` : 'Account menu'}>
+                <Avatar />
               </summary>
-              <AccountDetails user={user} />
+              {user ? <AccountDetails user={user} /> : <GuestProfile />}
             </details>
-          ) : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
+          )}
         </div>
         <button
+          ref={menuToggle}
           className="menu-toggle"
           aria-label={open ? 'Close navigation' : 'Open navigation'}
           aria-expanded={open}
@@ -124,6 +122,7 @@ export default function Navbar({ showBack, hideLogin = false }) {
         </button>
       </div>
       <nav
+        ref={menu}
         id="mobile-menu"
         className={`mobile-nav ${open ? 'is-open' : ''}`}
         aria-label="Mobile navigation"
@@ -135,37 +134,40 @@ export default function Navbar({ showBack, hideLogin = false }) {
           </HomeLink>
         ))}
         <LanguagePicker />
-        {!loading && (user ? <AccountDetails user={user} /> : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
       </nav>
     </header>
   );
 }
 
-function Avatar({ user }) {
-  const [failed, setFailed] = useState(false);
-  const url = user.user_metadata?.avatar_url;
-  return url && !failed ? (
-    <img className="account-avatar" src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-  ) : (
-    <b className="account-avatar" aria-hidden="true">
-      {(user.user_metadata?.full_name || user.email || 'A').charAt(0).toUpperCase()}
-    </b>
+function GuestProfile() {
+  return (
+    <div className="account-details">
+      <a className="profile-link" href="/login?next=/profile">
+        <UserRound size={17} aria-hidden="true" /> My profile
+      </a>
+      <a className="profile-link" href="/login">
+        <LogIn size={17} aria-hidden="true" /> Sign in
+      </a>
+    </div>
   );
 }
 
 function AccountDetails({ user }) {
-  const { signOut } = useAuth();
+  const { signOut, displayName } = useAuth();
   const [error, setError] = useState(false);
 
   return (
     <div className="account-details">
       <div className="account-identity">
-        <Avatar user={user} />
+        <Avatar />
         <div>
-          <strong>{user.user_metadata?.full_name || 'Your account'}</strong>
+          <strong>{displayName}</strong>
           <div>{user.email}</div>
         </div>
       </div>
+      <a className="profile-link" href="/profile">
+        <UserRound size={17} aria-hidden="true" /> My profile
+      </a>
       <button type="button" onClick={async () => {
         setError(false);
         try { await signOut(); } catch { setError(true); }

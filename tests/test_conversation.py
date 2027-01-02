@@ -179,8 +179,11 @@ class ConversationTests(unittest.TestCase):
     def test_website_faq_and_boundaries(self, constructor):
         for question in ["What is Romsay?", "What can I do here?", "តើរំសាយមានមុខងារអ្វីខ្លះ?"]:
             for stream in (False, True):
-                data = self.send(question, stream=stream).json
-                self.assertIn("company", data["reply"].lower())
+                response = self.send(question, stream=stream)
+                self.assertEqual(response.status_code, 200)
+                data = response.json
+                expected = "មិត្តជជែក" if KHMER.search(question) else "company"
+                self.assertIn(expected, data["reply"].lower())
                 self.assertNotIn("page", data)
         for stream in (False, True):
             data = self.send("Where can I find a therapist?", stream=stream).json

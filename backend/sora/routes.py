@@ -11,6 +11,7 @@ from backend.sora.gemini import (
     generate_reply,
     stream_reply,
 )
+from backend.sora.profile import shared_profile
 from backend.sora.scope import explicit_task, redirect
 from backend.sora.website import local_link, site_answer
 
@@ -57,7 +58,11 @@ def chat():
     answer = site_answer(clean)
     if answer:
         return jsonify(answer)
-    context = json.dumps({"earlier_excerpts": recap}, ensure_ascii=False) if recap else ""
+    details = {"earlier_excerpts": recap} if recap else {}
+    profile = shared_profile()
+    if profile:
+        details["shared_profile"] = profile
+    context = json.dumps(details, ensure_ascii=False) if details else ""
     if payload.get("stream") is True:
 
         def events():

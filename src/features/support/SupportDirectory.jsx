@@ -1,7 +1,10 @@
-import * as Select from '@radix-ui/react-select';
+import Dropdown from '../../components/Dropdown';
 import { useState, useEffect, useRef } from 'react';
 import {
   Info,
+  Languages,
+  Mail,
+  MapPin,
   X,
   Search,
   Phone,
@@ -10,45 +13,30 @@ import {
   Building2,
   UserRound,
   ArrowUpRight,
-  ChevronDown,
 } from 'lucide-react';
-import { providers, labels, matches } from './catalog';
+import { supabase } from '../../auth/supabase';
+import { providers as fallback, labels, matches, providerImage } from './catalog';
 import './directory.css';
 
 const filters = [
   ['type', 'Provider', ['clinic', 'person']],
   ['service', 'Service', ['therapy', 'family', 'assessment', 'psychiatry']],
-  ['place', 'Location or phone', ['pp', 'remote']],
-  ['language', 'Language', ['kh', 'en', 'fr']],
+  ['place', 'Location', ['pp', 'remote']],
+  ['language', 'Language', ['kh', 'en', 'fr', 'es']],
 ];
 
 function DirectoryFilter({ title, options, value, onChange }) {
-  return (
-    <Select.Root value={value || 'all'} onValueChange={key => onChange(key === 'all' ? '' : key)}>
-      <Select.Trigger className="filter-trigger" aria-label={title} data-active={!!value}>
-        <Select.Value />
-        <Select.Icon asChild><ChevronDown size={16} /></Select.Icon>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Content className="filter-menu" position="popper" sideOffset={6} collisionPadding={12}>
-          <Select.Viewport>
-            {['all', ...options].map(key => (
-              <Select.Item key={key} value={key} className="filter-option">
-                <Select.ItemText>{key === 'all' ? title : labels[key][0]}</Select.ItemText>
-                <Select.ItemIndicator><Check size={16} /></Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
-  );
+  return <Dropdown title={title} value={value} onChange={onChange}
+    options={options.map(key => [key, labels[key][0]])} />;
 }
 
 function Card({ p }) {
   const details = useRef(null);
+  const [failedIcon, setFailedIcon] = useState(null);
   const [copied, setCopied] = useState(false);
-  const Icon = p.via ? UserRound : Building2;
+  const phoneUrl = 'tel:+855' + p.phone.replace(/\s/g, '').slice(1);
+  const image = providerImage(p);
+  const Icon = p.type === 'person' ? UserRound : Building2;
   const label = (key) => labels[key][0];
   async function copy() {
     try {
@@ -63,7 +51,11 @@ function Card({ p }) {
     <article className="provider" data-type={p.type}>
       <header>
         <span>
-          <Icon size={23} />
+          {image && failedIcon !== image ? (
+            <img className={p.type === 'person' ? 'provider-portrait' : 'provider-logo'}
+              src={'/providers/' + image} alt=""
+              onError={() => setFailedIcon(image)} />
+          ) : <Icon size={23} aria-hidden="true" />}
         </span>
         <div>
           <small>
@@ -96,24 +88,39 @@ function Card({ p }) {
       >
         <div>
           <div className="provider-title">
-            <h3>{p.name}</h3>
+            <div>
+              <span><Icon size={16} aria-hidden="true" />{p.via || label(p.type)}</span>
+              <h3>{p.name}</h3>
+            </div>
             <button className="provider-icon" aria-label="Close" onClick={() => details.current.close()}>
-              <X size={20} aria-hidden="true" />
+              <X size={19} aria-hidden="true" />
             </button>
           </div>
-          <p>{label(p.place)} · {p.languages.map(label).join(', ') || 'Ask about languages'}</p>
-          <p>Ask about fees and appointment times.</p>
-          {p.email && <a href={'mailto:' + p.email}>{p.email}</a>}
-          <footer>
-            <small>Public source checked · {p.checked}</small>
-            <a href={p.url} target="_blank" rel="noreferrer">
-              {new URL(p.url).hostname} <ArrowUpRight size={15} aria-hidden="true" />
+          <div className="provider-body">
+            <div><MapPin size={18} aria-hidden="true" />{label(p.place)}</div>
+            <div><Languages size={18} aria-hidden="true" />{p.languages.map(label).join(', ') || 'Ask about languages'}</div>
+            <p>Ask about fees and appointment times.</p>
+            <a href={phoneUrl}>
+              <Phone size={17} aria-hidden="true" />{p.via ? 'Call clinic' : 'Call'} {p.phone}
             </a>
+            {p.email && (
+              <a href={'mailto:' + p.email}>
+                <Mail size={17} aria-hidden="true" /><span>{p.email}</span>
+              </a>
+            )}
+          </div>
+          <footer>
+            <a href={p.url} target="_blank" rel="noreferrer">
+              {new URL(p.url).hostname.replace(/^www\./, '')} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <small>Source checked <time dateTime={p.checked}>{new Date(p.checked).toLocaleDateString('en-GB', {
+              day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+            })}</time></small>
           </footer>
         </div>
       </dialog>
       <div className="contact">
-        <a href={'tel:+855' + p.phone.replace(/\s/g, '').slice(1)}>
+        <a href={phoneUrl}>
           <Phone size={16} />
           {p.via ? 'Call clinic' : 'Call'} {p.phone}
         </a>
@@ -132,6 +139,23 @@ export default function SupportDirectory() {
     return () => { document.title = previousTitle; };
   }, []);
 
+  const [providers, setProviders] = useState(supabase ? null : fallback);
+  useEffect(() => {
+    if (!supabase) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const { data, error } = await supabase.from('support_providers')
+          .select('*').abortSignal(controller.signal);
+        if (!controller.signal.aborted) setProviders(error ? fallback : data);
+      } catch {
+        if (!controller.signal.aborted) setProviders(fallback);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, []);
+
   const [values, setValues] = useState({});
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -144,7 +168,7 @@ export default function SupportDirectory() {
     };
   }, []);
   const update = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
-  const results = providers
+  const results = (providers ?? [])
     .filter((p) => matches(p, values, now))
     .sort((a, b) => a.name.localeCompare(b.name));
   const search = 'Search by name or service';
@@ -167,7 +191,7 @@ export default function SupportDirectory() {
             type="search"
             autoComplete="off"
             aria-label={search}
-            placeholder={search}
+            placeholder="Search providersâ€¦"
             value={values.query || ''}
             onChange={event => update('query', event.target.value)}
           />
@@ -184,7 +208,7 @@ export default function SupportDirectory() {
       </div>
       <div className="dir-row">
         <strong role="status">
-          {results.length} {results.length === 1 ? 'result' : 'results'}
+          {providers ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'Loading contactsâ€¦'}
         </strong>
         <button onClick={() => setValues({})}>Clear all</button>
       </div>
@@ -193,7 +217,7 @@ export default function SupportDirectory() {
           <Card key={p.name} p={p} />
         ))}
       </div>
-      {!results.length && (
+      {providers && !results.length && (
         <p>
           {providers.some((p) => matches(p, {}, now))
             ? 'Try another search or clear the filters.'

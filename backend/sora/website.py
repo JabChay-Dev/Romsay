@@ -3,6 +3,7 @@
 import re
 
 from .conversation import reply_language
+from .scope import redirect
 
 SITE_GUIDE = """
 When someone asks for help or how to contact a professional, respond to
@@ -35,6 +36,10 @@ FAQ = [
 
 def site_answer(messages):
     text = messages[-1]["content"].strip().rstrip("?!។. ").replace("’", "'")
+    if re.fullmatch(
+        r"what (?:is romsay|can i do here)|(?:តើ)?រំសាយមានមុខងារអ្វីខ្លះ", text, re.I
+    ):
+        return {"reply": redirect(messages)}
     for pattern, page, en, kh in FAQ:
         if re.fullmatch(pattern, text, re.I):
             return dict(reply=kh if reply_language(messages).startswith("Khmer") else en, page=page)

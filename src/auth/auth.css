@@ -97,6 +97,7 @@
   .login-panel { padding: 24px 0 8px; grid-template-rows: 1fr auto; gap: 28px; }
   .login-panel .auth-card { grid-row: 1; align-self: center; }
   .login-panel .auth-help { grid-row: 2; }
-  .auth-card h1 { margin-top: 22px; }
+  .auth-card h1 { margin-top: 22px; text-wrap: balance; }
+  .login-legal a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
   .auth-button { margin-top: 24px; }
 }
