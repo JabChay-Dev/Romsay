@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useCallback, createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { safeDestination } from './destination';
 
@@ -20,6 +20,34 @@ export function AuthProvider({ children }) {
     }).catch(() => { if (alive) { setAuthError('Sign-in is temporarily unavailable.'); setLoading(false); } });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
+  const user = session?.user;
+  const userId = user?.id;
+  const [identity, setIdentity] = useState(null);
+  const updatePreferredName = useCallback(name => {
+    setIdentity({ userId, name });
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) {
+      setIdentity(null);
+      return;
+    }
+    let active = true;
+    async function loadName() {
+      const { data, error } = await supabase.from('user_profiles')
+        .select('preferred_name').eq('user_id', userId).maybeSingle();
+      if (!active || error) return;
+      // A profile load or save may have completed while this request was in flight.
+      setIdentity(current => current?.userId === userId
+        ? current : { userId, name: data?.preferred_name });
+    }
+    loadName();
+    return () => { active = false; };
+  }, [userId]);
+
+  const preferredName = identity?.userId === userId && identity?.name;
+  const displayName = preferredName || user?.user_metadata?.full_name || user?.email || 'Account';
+
   async function signIn(next) {
     if (!supabase) throw new Error('Sign-in is not configured. Contact the site administrator.');
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeDestination(next))}`;
@@ -31,6 +59,6 @@ export function AuthProvider({ children }) {
     if (error) throw error;
     window.location.replace('/');
   }
-  return <AuthContext.Provider value={{ session, user: session?.user, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ session, user, displayName, updatePreferredName, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
 }
 export const useAuth = () => useContext(AuthContext);

@@ -1,3 +1,4 @@
+import Avatar from '../../components/Avatar';
 import { useEffect, useState } from 'react';
 import { Check, UserRound, MapPin } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
@@ -78,6 +79,7 @@ export default function ProfilePage() {
 }
 
 function Editor({ user }) {
+  const { displayName, updatePreferredName } = useAuth();
   const [custom, setCustom] = useState({});
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -94,6 +96,7 @@ function Editor({ user }) {
         if (error) throw error;
         if (!active) return;
         const initial = values(data);
+        updatePreferredName(initial.preferred_name);
         setSaved(initial);
         setDraft(initial);
         setStatus('idle');
@@ -103,7 +106,7 @@ function Editor({ user }) {
     }
     load();
     return () => { active = false; };
-  }, [user.id, attempt]);
+  }, [user.id, attempt, updatePreferredName]);
 
   async function save(event) {
     event.preventDefault();
@@ -115,6 +118,7 @@ function Editor({ user }) {
       if (error) throw error;
       const updated = values(data);
       setCustom({});
+      updatePreferredName(updated.preferred_name);
       setSaved(updated);
       setDraft(updated);
       setStatus('saved');
@@ -128,14 +132,13 @@ function Editor({ user }) {
     setStatus('idle');
   }
   const dirty = draft && keys.some(key => draft[key] !== saved[key]);
-  const name = saved?.preferred_name || user.user_metadata?.full_name || user.email;
   return (
     <section className="profile-page">
       <h1>My <em>profile</em></h1>
       <div className="profile-card">
         <div className="profile-account">
-          <span className="account-avatar">{name?.charAt(0).toUpperCase()}</span>
-          <div><strong>{name}</strong>{user.email}</div>
+          <Avatar />
+          <div><strong>{displayName}</strong>{user.email}</div>
         </div>
         {status === 'loading' && <p role="status">Loading profile…</p>}
         {status === 'load-error' && <p role="alert">Couldn’t load your profile. <button onClick={() => {

@@ -1,3 +1,4 @@
+import Avatar from './Avatar';
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
@@ -67,7 +68,7 @@ function LanguagePicker() {
 
 export default function Navbar({ showBack, hideLogin = false }) {
   const [open, setOpen] = useState(false);
-  const { user, loading } = useAuth();
+  const { user, displayName, loading } = useAuth();
   const account = useRef(null);
 
   useEffect(() => {
@@ -105,8 +106,8 @@ export default function Navbar({ showBack, hideLogin = false }) {
               }
             }}>
               <summary>
-                <Avatar user={user} />
-                <span>{user.user_metadata?.full_name || user.email || 'Account'}</span>
+                <Avatar />
+                <span>{displayName}</span>
                 <ChevronDown size={15} aria-hidden="true" />
               </summary>
               <AccountDetails user={user} />
@@ -141,28 +142,16 @@ export default function Navbar({ showBack, hideLogin = false }) {
   );
 }
 
-function Avatar({ user }) {
-  const [failed, setFailed] = useState(false);
-  const url = user.user_metadata?.avatar_url;
-  return url && !failed ? (
-    <img className="account-avatar" src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-  ) : (
-    <b className="account-avatar" aria-hidden="true">
-      {(user.user_metadata?.full_name || user.email || 'A').charAt(0).toUpperCase()}
-    </b>
-  );
-}
-
 function AccountDetails({ user }) {
-  const { signOut } = useAuth();
+  const { signOut, displayName } = useAuth();
   const [error, setError] = useState(false);
 
   return (
     <div className="account-details">
       <div className="account-identity">
-        <Avatar user={user} />
+        <Avatar />
         <div>
-          <strong>{user.user_metadata?.full_name || 'Your account'}</strong>
+          <strong>{displayName}</strong>
           <div>{user.email}</div>
         </div>
       </div>
