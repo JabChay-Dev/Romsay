@@ -100,4 +100,3 @@
   .auth-card h1 { margin-top: 22px; }
   .auth-button { margin-top: 24px; }
 }
-.account-menu { position:relative; } .account-menu summary { cursor:pointer; display:flex; gap:8px; align-items:center; } .account-menu img { width:30px; height:30px; border-radius:50%; } .account-details { position:absolute; z-index:20; right:0; background:white; border:1px solid #e9d6dc; border-radius:12px; padding:16px; min-width:220px; box-shadow:0 8px 20px #0001; overflow-wrap:anywhere; } .account-details button { margin-top:10px; cursor:pointer; }
