@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { MessageCircleHeart, X } from 'lucide-react';
+import { Maximize2, MessageCircleHeart, X } from 'lucide-react';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 
@@ -31,9 +31,15 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
           <MessageCircleHeart size={20} aria-hidden="true" />
         </span>
         {onClose ? <strong>Sora</strong> : <h1>Sora AI</h1>}
-        <button className="sora-clear" disabled={loading || !messages.length} onClick={clearChat}>
-          Clear chat
-        </button>
+        {onClose ? (
+          <a className="sora-clear sora-fullscreen" href="/sora">
+            <Maximize2 size={15} aria-hidden="true" /> Fullscreen
+          </a>
+        ) : (
+          <button className="sora-clear" disabled={loading || !messages.length} onClick={clearChat}>
+            Clear chat
+          </button>
+        )}
         {onClose && (
           <button className="sora-dismiss" onClick={onClose} aria-label="Minimize chat">
             <X size={20} />

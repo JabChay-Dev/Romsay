@@ -1,4 +1,4 @@
-import * as Select from '@radix-ui/react-select';
+import Dropdown from '../../components/Dropdown';
 import { useState, useEffect, useRef } from 'react';
 import {
   Info,
@@ -13,7 +13,6 @@ import {
   Building2,
   UserRound,
   ArrowUpRight,
-  ChevronDown,
 } from 'lucide-react';
 import { providers, labels, matches } from './catalog';
 import './directory.css';
@@ -26,26 +25,8 @@ const filters = [
 ];
 
 function DirectoryFilter({ title, options, value, onChange }) {
-  return (
-    <Select.Root value={value || 'all'} onValueChange={key => onChange(key === 'all' ? '' : key)}>
-      <Select.Trigger className="filter-trigger" aria-label={title} data-active={!!value}>
-        <Select.Value />
-        <Select.Icon asChild><ChevronDown size={16} /></Select.Icon>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Content className="filter-menu" position="popper" sideOffset={6} collisionPadding={12}>
-          <Select.Viewport>
-            {['all', ...options].map(key => (
-              <Select.Item key={key} value={key} className="filter-option">
-                <Select.ItemText>{key === 'all' ? title : labels[key][0]}</Select.ItemText>
-                <Select.ItemIndicator><Check size={16} /></Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
-  );
+  return <Dropdown title={title} value={value} onChange={onChange}
+    options={options.map(key => [key, labels[key][0]])} />;
 }
 
 function Card({ p }) {
