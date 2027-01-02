@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react';
 import { ArrowUpRight, MessageCircleHeart, NotebookPen, Flower2, HandHeart } from 'lucide-react';
+import GentlePauseModal from './gentlePause/GentlePauseModal';
 
 const features = [
   {
@@ -21,6 +23,7 @@ const features = [
   {
     icon: Flower2,
     title: 'Relax & Recharge',
+    action: 'gentle-pause',
     label: 'Small moments for you',
     description:
       'Take a gentle pause with breathing exercises, reflection prompts, and study-break timers.',
@@ -38,6 +41,9 @@ const features = [
 ];
 
 export default function Features() {
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const pauseTriggerRef = useRef(null);
+
   return (
     <section className="features section" id="features">
       <div className="container">
@@ -59,7 +65,13 @@ export default function Features() {
         </div>
         <div className="features-grid" id="feature-cards">
           {features.map((feature, index) => (
-            <FeatureCard {...feature} number={`0${index + 1}`} key={feature.title} />
+            <FeatureCard
+              {...feature}
+              number={`0${index + 1}`}
+              key={feature.title}
+              triggerRef={feature.action === 'gentle-pause' ? pauseTriggerRef : undefined}
+              onClick={feature.action === 'gentle-pause' ? () => setPauseOpen(true) : undefined}
+            />
           ))}
         </div>
         <p className="disclaimer">
@@ -67,16 +79,41 @@ export default function Features() {
           mental health care.
         </p>
       </div>
+      <GentlePauseModal
+        isOpen={pauseOpen}
+        onClose={() => setPauseOpen(false)}
+        triggerRef={pauseTriggerRef}
+      />
     </section>
   );
 }
 
-function FeatureCard({ icon: Icon, title, description, label, variant, number, href }) {
-  const Tag = href ? 'a' : 'article';
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+  label,
+  variant,
+  number,
+  href,
+  onClick,
+  triggerRef,
+}) {
+  const interactive = Boolean(href || onClick);
+  const Tag = href ? 'a' : onClick ? 'button' : 'article';
+  const tagProps = href
+    ? { href }
+    : onClick
+      ? {
+          type: 'button',
+          ref: triggerRef,
+          onClick,
+          'aria-haspopup': 'dialog',
+        }
+      : {};
+
   return (
-    <Tag
-      href={href}
-      className={`feature-card feature-card--${variant}`}>
+    <Tag {...tagProps} className={`feature-card feature-card--${variant}`}>
       <div className="card-top">
         <div className="feature-icon">
           <Icon size={25} strokeWidth={1.6} />
@@ -88,7 +125,7 @@ function FeatureCard({ icon: Icon, title, description, label, variant, number, h
         <h3>{title}</h3>
         <p>{description}</p>
       </div>
-      {href && (
+      {interactive && (
         <div className="card-arrow" aria-hidden="true">
           <ArrowUpRight size={18} />
         </div>
