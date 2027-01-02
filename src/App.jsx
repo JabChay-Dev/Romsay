@@ -1,6 +1,7 @@
 import usePageNavigation from './components/usePageNavigation';
 import useSectionMotion from './components/useSectionMotion';
 import { useHomeSection } from './components/HomeLink';
+import ProfilePage from './features/profile/ProfilePage';
 import Navbar from './components/Navbar';
 import LegalPage from './features/legal/LegalPage';
 import HomePage from './features/home/HomePage';
@@ -25,6 +26,7 @@ export default function App() {
 }
 
 const routes = {
+  '/profile': ProfilePage,
   '/sora': SoraPage,
   '/support': SupportDirectory,
   '/terms': LegalPage,

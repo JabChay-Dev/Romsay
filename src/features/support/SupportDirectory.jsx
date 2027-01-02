@@ -2,6 +2,9 @@ import * as Select from '@radix-ui/react-select';
 import { useState, useEffect, useRef } from 'react';
 import {
   Info,
+  Languages,
+  Mail,
+  MapPin,
   X,
   Search,
   Phone,
@@ -48,6 +51,7 @@ function DirectoryFilter({ title, options, value, onChange }) {
 function Card({ p }) {
   const details = useRef(null);
   const [copied, setCopied] = useState(false);
+  const phoneUrl = 'tel:+855' + p.phone.replace(/\s/g, '').slice(1);
   const Icon = p.via ? UserRound : Building2;
   const label = (key) => labels[key][0];
   async function copy() {
@@ -96,24 +100,39 @@ function Card({ p }) {
       >
         <div>
           <div className="provider-title">
-            <h3>{p.name}</h3>
+            <div>
+              <span><Icon size={16} aria-hidden="true" />{p.via || label(p.type)}</span>
+              <h3>{p.name}</h3>
+            </div>
             <button className="provider-icon" aria-label="Close" onClick={() => details.current.close()}>
-              <X size={20} aria-hidden="true" />
+              <X size={19} aria-hidden="true" />
             </button>
           </div>
-          <p>{label(p.place)} · {p.languages.map(label).join(', ') || 'Ask about languages'}</p>
-          <p>Ask about fees and appointment times.</p>
-          {p.email && <a href={'mailto:' + p.email}>{p.email}</a>}
-          <footer>
-            <small>Public source checked · {p.checked}</small>
-            <a href={p.url} target="_blank" rel="noreferrer">
-              {new URL(p.url).hostname} <ArrowUpRight size={15} aria-hidden="true" />
+          <div className="provider-body">
+            <div><MapPin size={18} aria-hidden="true" />{label(p.place)}</div>
+            <div><Languages size={18} aria-hidden="true" />{p.languages.map(label).join(', ') || 'Ask about languages'}</div>
+            <p>Ask about fees and appointment times.</p>
+            <a href={phoneUrl}>
+              <Phone size={17} aria-hidden="true" />{p.via ? 'Call clinic' : 'Call'} {p.phone}
             </a>
+            {p.email && (
+              <a href={'mailto:' + p.email}>
+                <Mail size={17} aria-hidden="true" /><span>{p.email}</span>
+              </a>
+            )}
+          </div>
+          <footer>
+            <a href={p.url} target="_blank" rel="noreferrer">
+              {new URL(p.url).hostname.replace(/^www\./, '')} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <small>Source checked <time dateTime={p.checked}>{new Date(p.checked).toLocaleDateString('en-GB', {
+              day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+            })}</time></small>
           </footer>
         </div>
       </dialog>
       <div className="contact">
-        <a href={'tel:+855' + p.phone.replace(/\s/g, '').slice(1)}>
+        <a href={phoneUrl}>
           <Phone size={16} />
           {p.via ? 'Call clinic' : 'Call'} {p.phone}
         </a>

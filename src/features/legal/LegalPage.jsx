@@ -40,6 +40,7 @@ const privacy = [
     'Your browser sends technical information such as your IP address, browser type, requested page and request time to the services that deliver the site. Hosting services may keep request logs for reliability and security. Fonts load from Google Fonts, which receives the network information needed to deliver them.',
     'Directory searches and filters run in your browser. Copying a number places it on your device clipboard. Calling, emailing or opening a provider’s website connects you directly with that provider or your chosen app.'],
   ['sign-in', 'Sign-in and storage',
+    'You can save optional details such as your preferred name, gender, birthday, pronouns, location, language and bio in your Romsay profile. We store these in Supabase. You can clear individual fields and save your changes in My profile.',
     'Google sign-in and Supabase authentication provide an account identifier, email address and available profile details such as your name and photo. We use them to authenticate you, display your account and associate your saved conversation with you.',
     'Session information is stored in your browser so you can stay signed in. Sign out before leaving a shared device. Clearing browser storage may sign you out but does not delete saved messages.'],
   ['messages', 'How Sora handles messages',

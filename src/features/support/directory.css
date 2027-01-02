@@ -181,27 +181,71 @@
 .provider .provider-icon:hover { background: #f2d7e0; }
 .provider header .provider-icon { margin-left: auto; }
 .provider-dialog {
-  width: min(420px, 92vw);
+  --inset: clamp(18px, 5vw, 26px);
+  width: min(448px, 92vw);
   padding: 0;
   border: none;
-  border-radius: 20px;
-  box-shadow: 0 16px 50px #43243126;
+  border-radius: 24px;
+  box-shadow: 0 20px 65px #43243133;
   color: var(--ink);
 }
-.provider-dialog::backdrop { background: #34232c59; }
-.provider-dialog > div { padding: 24px; }
+.provider-dialog::backdrop {
+  background: #33212c66;
+  backdrop-filter: blur(4px);
+}
+.provider-title {
+  background: linear-gradient(110deg, #fbe9ef, #fff8fa);
+  padding: 22px var(--inset);
+  align-items: flex-start;
+}
+.provider-title span,
+.provider-body > div,
+.provider-body a,
+.provider-dialog footer a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.provider-title span {
+  color: #913c59;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.provider-title h3 { line-height: 1.2; letter-spacing: -.5px; }
+.provider-title .provider-icon { background: white; margin: -5px -6px 0 0; }
+.provider-body { padding: 22px var(--inset) 18px; }
+.provider-body > div { margin-bottom: 9px; }
+.provider-body > div svg { color: #a34b67; }
+.provider-body p { margin: 18px 0 12px; font-size: 14px; }
+.provider-body a {
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  background: #963f5d;
+}
+.provider-body a:hover { background: #76334b; }
+.provider-body a + a { margin-top: 9px; background: #fcf0f4; color: #883651; }
+.provider-body a + a:hover { background: #f7e1ea; }
+.provider-dialog svg { flex: none; }
 .provider-dialog footer {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin: 0 var(--inset);
+  padding: 15px 0 19px;
   border-top: 1px solid #eee2e6;
 }
-.provider-dialog a {
-  display: block;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.provider-dialog footer a {
+  width: fit-content;
+  gap: 4px;
   color: #913c59;
-  padding: 5px 0;
+  font-size: 14px;
+  font-weight: 600;
 }
+.provider-dialog footer a:hover { text-decoration: underline; }
 .contact {
   margin-top: auto;
   padding-top: 18px;

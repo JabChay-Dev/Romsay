@@ -1,7 +1,7 @@
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, LogOut, Menu, X } from 'lucide-react';
+import { Check, ChevronDown, LogOut, UserRound, Menu, X } from 'lucide-react';
 import usFlag from 'flag-icons/flags/1x1/us.svg';
 import khFlag from 'flag-icons/flags/1x1/kh.svg';
 
@@ -166,6 +166,9 @@ function AccountDetails({ user }) {
           <div>{user.email}</div>
         </div>
       </div>
+      <a className="profile-link" href="/profile">
+        <UserRound size={17} aria-hidden="true" /> My profile
+      </a>
       <button type="button" onClick={async () => {
         setError(false);
         try { await signOut(); } catch { setError(true); }

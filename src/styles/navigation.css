@@ -228,6 +228,7 @@
 }
 .account-identity .account-avatar { width: 42px; height: 42px; font-size: 18px; }
 .account-identity strong { color: #402e37; font-size: 15px; }
+.account-details .profile-link,
 .account-details button {
   display: flex;
   align-items: center;
@@ -244,3 +245,5 @@
 }
 .account-details button:hover,
 .account-details button:focus-visible { background: #f8e4eb; }
+.account-details .profile-link { background: white; color: var(--ink); }
+.account-details .profile-link:hover { background: #fff5f7; }
