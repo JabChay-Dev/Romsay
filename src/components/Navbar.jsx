@@ -55,6 +55,7 @@ export default function Navbar({ showBack, hideLogin = false }) {
               {label}
             </HomeLink>
           ))}
+          <a href="/mood">Mood Journal</a>
         </nav>
         <div className="nav-actions">
           <LanguagePicker />
@@ -95,6 +96,7 @@ export default function Navbar({ showBack, hideLogin = false }) {
             {label}
           </HomeLink>
         ))}
+        <a href="/mood">Mood Journal</a>
         <LanguagePicker />
         {!loading && (user ? <AccountDetails user={user} /> : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
       </nav>
