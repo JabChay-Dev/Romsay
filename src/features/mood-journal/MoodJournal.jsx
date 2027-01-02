@@ -29,7 +29,7 @@ export default function MoodJournal() {
   }
 
   function chooseMood(mood) {
-    setMessage(saveMood(mood) ? 'Mood saved.' : saveError);
+    setMessage(saveMood(mood) ? '' : saveError);
     refresh();
   }
 
@@ -54,7 +54,7 @@ export default function MoodJournal() {
   function removeAll() {
     if (!window.confirm('Delete all your moods and entries?')) return;
     deleteAll();
-    setMessage('All data deleted.');
+    setMessage('');
     refresh();
   }
 

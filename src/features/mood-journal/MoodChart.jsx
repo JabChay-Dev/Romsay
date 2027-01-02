@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import Dropdown from '../../components/Dropdown';
 import { getMoods } from './storage';
 
+const chartRanges = [[7, 'Weekly'], [30, 'Monthly']];
 const moodNames = ['Very low', 'Low', 'Okay', 'Good', 'Great'];
 const faceColors = ['#b7a4e0', '#f0a482', '#d5bfb6', '#f5cf6b', '#a9c79a'];
 const mouths = ['M11 27q9-9 18 0', 'M12 26q8-5 16 0', 'M12 25h16', 'M12 23q8 7 16 0', 'M11 22q9 12 18 0'];
@@ -20,6 +22,7 @@ function getDays(count) {
 
 const weekday = (date) => date.toLocaleDateString('en-GB', { weekday: 'short' });
 const fullDate = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const dateRange = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
 const moodType = (mood) => (mood >= 4 ? 'positive' : mood === 3 ? 'neutral' : 'negative');
 
 function Face({ mood }) {
@@ -54,12 +57,21 @@ export default function MoodChart() {
           <span className="neutral">Okay</span>
           <span className="negative">Negative</span>
         </div>
-        <select aria-label="Chart range" value={range} onChange={(e) => setRange(Number(e.target.value))}>
-          <option value={7}>Weekly</option>
-          <option value={30}>Monthly</option>
-        </select>
+        <Dropdown
+          title="Chart range"
+          options={chartRanges}
+          value={range}
+          onChange={setRange}
+          empty={null}
+          searchable={false}
+        />
       </div>
 
+      {range === 30 && (
+        <p className="chart-period">
+          Last 30 days · {dateRange.formatRange(bars[0].date, bars.at(-1).date)}
+        </p>
+      )}
       <div className={range === 7 ? 'chart' : 'chart chart--month'}>
         {bars.map(({ date, mood }, i) => (
           <div className="chart-day" key={date.toDateString()}>
@@ -70,7 +82,9 @@ export default function MoodChart() {
             >
               {mood && <div className={`chart-bar ${moodType(mood)}`} style={{ height: `${mood * 20}%` }} />}
             </div>
-            <small>{range === 7 ? weekday(date) : (range - 1 - i) % 7 === 0 ? date.getDate() : ''}</small>
+            {range === 7 && <small>{weekday(date)}</small>}
+            {range === 30 && i % 10 === 0 && <small>{fullDate(date)}</small>}
+            {range === 30 && i === range - 1 && <small>Today</small>}
           </div>
         ))}
       </div>
@@ -86,7 +100,7 @@ export default function MoodChart() {
               aria-label={`${fullDate(date)}: ${mood ? moodNames[mood - 1] : 'no mood'}`}
               onClick={() => setSelected(i)}
             >
-              <Face mood={mood} />
+              <Face key={mood} mood={mood} />
               <span>{weekday(date)}</span>
             </button>
           ))}
