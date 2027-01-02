@@ -231,3 +231,33 @@
 .account-details button:focus-visible { background: #f8e4eb; }
 .account-details .profile-link { background: white; color: var(--ink); }
 .account-details .profile-link:hover { background: #fff5f7; }
+
+.nav-account { display: flex; align-items: center; gap: 3px; }
+.nav-account .nav-photo, .account-identity .nav-photo {
+  display: grid;
+  flex: none;
+  padding: 0;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-photo:is(:hover, :focus-visible) { outline: 2px solid #a34764; outline-offset: 2px; }
+
+.language-option { display: flex; align-items: center; gap: 10px; }
+.language-option img { width: 22px; height: 22px; border-radius: 50%; }
+.language-option small {
+  margin-left: auto;
+  padding: 3px 7px;
+  border-radius: 12px;
+  background: #f6eff2;
+  color: #735865;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.filter-menu.language-menu { width: 248px; }
+.language-menu .filter-option > span { flex: 1; }
+.language-menu .filter-option[aria-disabled=true] { opacity: 1; color: #796972; }

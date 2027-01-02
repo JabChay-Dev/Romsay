@@ -87,7 +87,9 @@
 .profile-card .sora-sharing { display: flex; gap: 12px; align-items: center; }
 .photo-editor { position: relative; flex: none; }
 .photo-trigger { display: block; position: relative; border-radius: 50%; border: 0; padding: 0; background: none; }
-.photo-trigger span {
+.photo-options-trigger {
+  padding: 0;
+  border: none;
   position: absolute;
   right: -2px;
   bottom: -2px;
@@ -100,7 +102,7 @@
   border-radius: 50%;
   box-shadow: 0 2px 8px #57233330;
 }
-.photo-trigger:is(:focus-visible, [aria-expanded=true]) { outline: 2px solid #a34764; outline-offset: 3px; }
+.photo-trigger:focus-visible, .photo-options-trigger:focus-visible { outline: 2px solid #a34764; outline-offset: 3px; }
 .photo-options { position: absolute; left: 0; top: 100%; padding-top: 10px; z-index: 5; width: 202px; }
 .photo-options > div {
   padding: 6px;

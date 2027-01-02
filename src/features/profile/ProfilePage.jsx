@@ -90,7 +90,7 @@ export default function ProfilePage() {
 }
 
 function Editor({ user }) {
-  const { displayName, updateIdentity } = useAuth();
+  const { displayName, updateIdentity, pendingPhoto, setPendingPhoto } = useAuth();
   const [custom, setCustom] = useState({});
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -125,18 +125,29 @@ function Editor({ user }) {
   const dirty = draft && Object.keys(draft).some(key => draft[key] !== saved[key]);
   const busy = status === 'saving' || status === 'processing';
 
-  async function choosePhoto(event) {
+  function choosePhoto(event) {
     const file = event.target.files[0];
-    if (!file) return;
     event.target.value = '';
-    setStatus('processing');
-    try {
-      const photo = await profilePhoto(file);
-      edit({ avatar_data: photo, hide_provider_photo: true });
-    } catch {
-      setStatus('photo-error');
-    }
+    if (file) setPendingPhoto({ userId: user.id, file });
   }
+
+  const loaded = !!draft;
+  const saving = status === 'saving';
+  useEffect(() => {
+    if (!loaded || saving || pendingPhoto?.userId !== user.id) return;
+    let active = true;
+    setStatus('processing');
+    profilePhoto(pendingPhoto.file).then(photo => {
+      if (!active) return;
+      setDraft(previous => ({ ...previous, avatar_data: photo, hide_provider_photo: true }));
+      setStatus('idle');
+    }).catch(() => {
+      if (active) setStatus('photo-error');
+    }).finally(() => {
+      if (active) setPendingPhoto(null);
+    });
+    return () => { active = false; };
+  }, [pendingPhoto, loaded, saving, user.id, setPendingPhoto]);
 
   async function save(event) {
     event.preventDefault();

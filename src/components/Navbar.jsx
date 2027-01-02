@@ -16,20 +16,39 @@ const links = [
   ['How it works', 'how-it-works'],
   ['Support', 'feature-cards'],
 ];
+function LanguageOption({ flag, name, upcoming }) {
+  return (
+    <span className="language-option">
+      <img src={flag} alt="" />
+      {name}
+      {upcoming && <small>Coming soon</small>}
+    </span>
+  );
+}
+
 function LanguagePicker() {
   return (
     <div className="language">
-      <Dropdown title="Language, English" empty="English" value="" onChange={() => {}}
+      <Dropdown title="Language, English" menuClass="language-menu" empty={null} value="en" onChange={() => {}}
         trigger={<img src={usFlag} alt="" />}
-        options={[[ 'kh', <span><img src={khFlag} width="18" alt="" /> Khmer (coming soon)</span>, true, 'Khmer' ]]} />
+        options={[
+          ['en', <LanguageOption flag={usFlag} name="English" />, false, 'English'],
+          ['kh', <LanguageOption flag={khFlag} name="Khmer" upcoming />, true, 'Khmer'],
+        ]} />
     </div>
   );
 }
 
 export default function Navbar({ showBack, hideLogin = false }) {
   const [open, setOpen] = useState(false);
-  const { user, displayName, loading } = useAuth();
+  const { user, displayName, loading, pendingPhoto } = useAuth();
   const account = useRef(null);
+
+  useEffect(() => {
+    if (!pendingPhoto) return;
+    setOpen(false);
+    if (account.current) account.current.open = false;
+  }, [pendingPhoto]);
 
   useEffect(() => {
     function dismiss(event) {
@@ -59,19 +78,21 @@ export default function Navbar({ showBack, hideLogin = false }) {
         <div className="nav-actions">
           <LanguagePicker />
           {!loading && (user ? (
-            <details className="account-menu" ref={account} onKeyDown={event => {
-              if (event.key === 'Escape' && account.current.open) {
-                account.current.open = false;
-                account.current.querySelector('summary').focus();
-              }
-            }}>
-              <summary>
-                <Avatar />
-                <span>{displayName}</span>
-                <ChevronDown className="account-chevron" size={16} aria-hidden="true" />
-              </summary>
-              <AccountDetails user={user} />
-            </details>
+            <div className="nav-account">
+              <PhotoButton key={user.id} />
+              <details className="account-menu" ref={account} onKeyDown={event => {
+                if (event.key === 'Escape' && account.current.open) {
+                  account.current.open = false;
+                  account.current.querySelector('summary').focus();
+                }
+              }}>
+                <summary>
+                  <span>{displayName}</span>
+                  <ChevronDown className="account-chevron" size={16} aria-hidden="true" />
+                </summary>
+                <AccountDetails user={user} />
+              </details>
+            </div>
           ) : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
         </div>
         <button
@@ -102,6 +123,29 @@ export default function Navbar({ showBack, hideLogin = false }) {
   );
 }
 
+function PhotoButton() {
+  const { user, setPendingPhoto } = useAuth();
+  const file = useRef(null);
+  const profile = useRef(null);
+  return (
+    <>
+      <button type="button" className="nav-photo" aria-label="Change profile picture"
+        onClick={() => file.current.click()}>
+        <Avatar />
+      </button>
+      <input hidden type="file" ref={file} accept="image/jpeg,image/png,image/webp"
+        onChange={event => {
+          const selected = event.target.files[0];
+          event.target.value = '';
+          if (!selected) return;
+          setPendingPhoto({ userId: user.id, file: selected });
+          profile.current.click();
+        }} />
+      <a hidden ref={profile} href="/profile" />
+    </>
+  );
+}
+
 function AccountDetails({ user }) {
   const { signOut, displayName } = useAuth();
   const [error, setError] = useState(false);
@@ -109,7 +153,7 @@ function AccountDetails({ user }) {
   return (
     <div className="account-details">
       <div className="account-identity">
-        <Avatar />
+        <PhotoButton key={user.id} />
         <div>
           <strong>{displayName}</strong>
           <div>{user.email}</div>

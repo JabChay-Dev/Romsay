@@ -7,14 +7,15 @@ function normalize(text) {
   return text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-export default function Dropdown({ title, options, value, onChange, empty = title, trigger }) {
+export default function Dropdown({ title, options, value, onChange, empty = title, trigger, menuClass = '' }) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [highlight, setHighlight] = useState(null);
   const selected = options.find(([key]) => key === value);
   const term = normalize(query);
-  const results = open ? [['', empty], ...options].filter(([, label, , text = label]) =>
+  const choices = empty === null ? options : [['', empty], ...options];
+  const results = open ? choices.filter(([, label, , text = label]) =>
     normalize(text).includes(term)) : [];
   const enabled = results.filter(([, , disabled]) => !disabled).map(([key]) => key);
   const active = enabled.includes(highlight) ? highlight : enabled[0];
@@ -61,7 +62,7 @@ export default function Dropdown({ title, options, value, onChange, empty = titl
         <ChevronDown size={16} aria-hidden="true" />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className="filter-menu" aria-label={title} sideOffset={6} collisionPadding={12}>
+        <Popover.Content className={`filter-menu ${menuClass}`} aria-label={title} sideOffset={6} collisionPadding={12}>
           <div className="filter-search">
             <Search size={16} aria-hidden="true" />
             <input role="combobox" aria-label={'Search ' + title} placeholder="Search…"
