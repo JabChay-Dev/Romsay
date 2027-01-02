@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { providers, matches, labels } from './catalog.js';
+import { providers, matches, labels, providerImage } from './catalog.js';
 
 test('public catalog has valid contact formats and bilingual labels', () => {
   assert.equal(new Set(providers.map((p) => p.name)).size, providers.length);
@@ -37,4 +37,13 @@ test('Spanish assessment filter returns a reviewed practitioner', () => {
   const now = Date.parse('2027-01-02T12:00:00+07:00');
   const result = providers.filter(p => matches(p, { language: 'es', service: 'assessment' }, now));
   assert.ok(result.some(p => p.name === 'Mariana Ramírez Zavala'));
+});
+
+test('professionals use matched portraits or the person icon, never a clinic logo', () => {
+  const rada = providers.find(p => p.name === 'Rada Chhorn');
+  assert.equal(providerImage(rada), 'rada.webp');
+  assert.equal(providerImage({ ...rada, name: 'Another person' }), null);
+  assert.equal(providerImage({ ...rada, url: 'https://example.org/' }), null);
+  assert.equal(providerImage(providers.find(p => p.name === 'Serey Samchet')), null);
+  assert.equal(providerImage(providers.find(p => p.name === 'The Bamboo Centre')), 'bamboo.png');
 });

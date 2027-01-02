@@ -43,6 +43,25 @@ export default function Navbar({ showBack, hideLogin = false }) {
   const [open, setOpen] = useState(false);
   const { user, displayName, loading, pendingPhoto } = useAuth();
   const account = useRef(null);
+  const menuToggle = useRef(null);
+  const menu = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function dismissMenu(event) {
+      if (menu.current?.contains(event.target) || menuToggle.current?.contains(event.target) ||
+          event.target.closest('.language-menu')) return;
+      setOpen(false);
+    }
+    const desktop = window.matchMedia('(min-width: 851px)');
+    const closeMenu = () => setOpen(false);
+    desktop.addEventListener('change', closeMenu);
+    document.addEventListener('pointerdown', dismissMenu);
+    return () => {
+      desktop.removeEventListener('change', closeMenu);
+      document.removeEventListener('pointerdown', dismissMenu);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!pendingPhoto) return;
@@ -65,7 +84,12 @@ export default function Navbar({ showBack, hideLogin = false }) {
   }, []);
 
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={event => {
+      if (open && event.key === 'Escape' && !event.target.closest('.language-menu')) {
+        setOpen(false);
+        menuToggle.current.focus();
+      }
+    }}>
       <div className="nav-wrap container">
         {showBack ? <BackHome /> : <Brand />}
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -93,6 +117,7 @@ export default function Navbar({ showBack, hideLogin = false }) {
           )}
         </div>
         <button
+          ref={menuToggle}
           className="menu-toggle"
           aria-label={open ? 'Close navigation' : 'Open navigation'}
           aria-expanded={open}
@@ -103,6 +128,7 @@ export default function Navbar({ showBack, hideLogin = false }) {
         </button>
       </div>
       <nav
+        ref={menu}
         id="mobile-menu"
         className={`mobile-nav ${open ? 'is-open' : ''}`}
         aria-label="Mobile navigation"

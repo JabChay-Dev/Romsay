@@ -180,3 +180,24 @@ export function matches(p, { query = '', type, service, place, language }, now) 
     .split(/\s+/)
     .every((word) => content.includes(word));
 }
+
+// Portraits published at https://www.sombokpsychology.com/our-team.
+// Match both the practitioner and the profile link before displaying a photo.
+const portraits = new Map([
+  ['Rada Chhorn', 'rada'],
+  ['Sinath Oeur', 'sinath'],
+  ['Chendamony Sokun', 'chenda'],
+  ['Channan Nou', 'channan'],
+  ['Mariana Ramírez Zavala', 'mariana'],
+  ['Ruth Rossi', 'ruth'],
+  ['Matthew Stock', 'matthew'],
+]);
+
+export function providerImage(provider) {
+  if (provider.type !== 'person') return provider.icon;
+  const slug = portraits.get(provider.name);
+  if (slug && provider.url === 'https://www.sombokpsychology.com/our-team/' + slug) {
+    return slug + '.webp';
+  }
+  return null;
+}

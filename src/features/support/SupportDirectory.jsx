@@ -15,13 +15,13 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { supabase } from '../../auth/supabase';
-import { providers as fallback, labels, matches } from './catalog';
+import { providers as fallback, labels, matches, providerImage } from './catalog';
 import './directory.css';
 
 const filters = [
   ['type', 'Provider', ['clinic', 'person']],
   ['service', 'Service', ['therapy', 'family', 'assessment', 'psychiatry']],
-  ['place', 'Location or phone', ['pp', 'remote']],
+  ['place', 'Location', ['pp', 'remote']],
   ['language', 'Language', ['kh', 'en', 'fr', 'es']],
 ];
 
@@ -35,7 +35,8 @@ function Card({ p }) {
   const [failedIcon, setFailedIcon] = useState(null);
   const [copied, setCopied] = useState(false);
   const phoneUrl = 'tel:+855' + p.phone.replace(/\s/g, '').slice(1);
-  const Icon = p.via ? UserRound : Building2;
+  const image = providerImage(p);
+  const Icon = p.type === 'person' ? UserRound : Building2;
   const label = (key) => labels[key][0];
   async function copy() {
     try {
@@ -50,9 +51,10 @@ function Card({ p }) {
     <article className="provider" data-type={p.type}>
       <header>
         <span>
-          {p.icon && failedIcon !== p.icon ? (
-            <img className="provider-logo" src={'/providers/' + p.icon} alt=""
-              onError={() => setFailedIcon(p.icon)} />
+          {image && failedIcon !== image ? (
+            <img className={p.type === 'person' ? 'provider-portrait' : 'provider-logo'}
+              src={'/providers/' + image} alt=""
+              onError={() => setFailedIcon(image)} />
           ) : <Icon size={23} aria-hidden="true" />}
         </span>
         <div>
@@ -189,7 +191,7 @@ export default function SupportDirectory() {
             type="search"
             autoComplete="off"
             aria-label={search}
-            placeholder={search}
+            placeholder="Search providers…"
             value={values.query || ''}
             onChange={event => update('query', event.target.value)}
           />

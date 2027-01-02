@@ -18,7 +18,7 @@ export default function ChatInput({ onSend, loading }) {
         id="sora-input"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="Share what’s on your mind…"
+        placeholder="Message Sora…"
         maxLength={4000}
         autoComplete="off"
       />

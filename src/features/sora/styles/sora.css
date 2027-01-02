@@ -282,17 +282,25 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
-@media (max-width: 600px) {
-  .sora-page {
-    padding: 28px 0 0;
+@media (max-width: 760px), (max-height: 540px) and (max-width: 950px) {
+  .sora-page { padding: 16px 0 0; }
+  .sora-inner:has(.sora-chat) { padding-bottom: 16px; }
+  .sora-inner .sora-chat {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    height: clamp(280px, calc(100dvh - var(--nav-height) - 146px), 680px);
   }
-  .sora-chat-header {
-    padding: 13px 15px;
-  }
-  .sora-messages {
-    padding: 20px 16px;
-    min-height: 340px;
-  }
+  .sora-inner .sora-chat-header { background: #fff7fa; min-height: 60px; padding: 8px 12px; }
+  .sora-inner .sora-clear { min-height: 44px; }
+  .sora-inner .sora-messages { flex: 1; min-height: 0; padding: 16px 12px; overscroll-behavior: contain; }
+  .sora-inner .sora-welcome { height: auto; min-height: 100%; }
+  .sora-inner .sora-composer { padding: 10px; border-top: 1px solid #f0e7ea; }
+  .sora-inner .sora-composer input { height: 46px; border-radius: 22px; }
+  .sora-inner .sora-composer button { width: 46px; height: 46px; border-radius: 50%; }
+  .sora-message-group { min-width: 0; }
+  .sora-error { margin-inline: 10px; }
+
   .sora-message-group {
     max-width: 85%;
   }
@@ -383,6 +391,12 @@
   box-shadow: 0 5px 20px #63243f36;
 }
 #sora-panel {
+  position: static;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  color: inherit;
   background: white;
   border-radius: 22px;
   border: 1px solid #eadde1;
@@ -459,15 +473,9 @@
   text-align: center;
 }
 @media (max-width: 600px), (max-height: 540px) {
-  .sora-launch[aria-expanded='true'] {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-  }
-  #sora-panel {
-    height: min(560px, calc(100dvh - 2 * var(--edge) - env(safe-area-inset-bottom)));
-  }
+  .sora-launch { height: 48px; padding: 0 16px; font-size: 14px; }
+  body:has(.mobile-nav.is-open, .account-menu[open]) .sora-launch { visibility: hidden; }
+  .sora-launch[aria-expanded='true'] { display: none; }
 }
 #sora-panel[hidden] {
   display: none;
@@ -515,6 +523,7 @@
   box-shadow: 0 8px 20px #8f395522;
 }
 @media (max-width: 760px) {
+  .sora-guest { min-height: min(62svh, 540px); padding-block: 32px; }
   .sora-resources.container { column-gap: 14px; padding: 12px 12px 26px; }
 }
 
@@ -540,3 +549,54 @@
 .sora-preview .sora-action { width: 100%; }
 
 .sora-fullscreen { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+
+#sora-panel::backdrop { background: rgb(47 24 36 / 36%); }
+html:has(#sora-panel:modal) { overflow: hidden; }
+#sora-panel:modal {
+  position: fixed;
+  inset: auto 0 calc(100% - var(--visible-bottom, 100dvh));
+  width: min(100%, 600px);
+  margin-inline: auto;
+  height: min(88dvh, 740px, var(--visible-height, 100dvh));
+  max-height: calc(var(--visible-height, 100dvh) - env(safe-area-inset-top));
+  border-radius: 22px 22px 0 0;
+  border: 0;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  container-type: size;
+}
+#sora-panel:modal:has(.sora-preview) {
+  height: auto;
+  container-type: inline-size;
+}
+#sora-panel:modal .sora-chat-header {
+  min-height: 56px;
+  padding: 6px 10px 6px 14px;
+  gap: 7px;
+}
+#sora-panel:modal .sora-avatar { width: 34px; height: 34px; }
+#sora-panel:modal .sora-dismiss { width: 44px; height: 44px; }
+#sora-panel:modal .sora-fullscreen { min-height: 44px; border-radius: 14px; }
+#sora-panel:modal :is(.sora-preview, .sora-messages) { overscroll-behavior: contain; }
+#sora-panel:modal .sora-message-group { min-width: 0; }
+#sora-panel:modal .sora-composer { padding: 10px 12px; border-top: 1px solid #f0e7ea; }
+#sora-panel:modal .sora-composer input { height: 46px; border-radius: 22px; }
+#sora-panel:modal .sora-composer button {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+}
+#sora-panel:modal .sora-disclosure { margin: 0 10px 8px; }
+@container (max-height: 360px) {
+  .sora-widget .sora-welcome-icon { display: none; }
+  .sora-widget .sora-messages { padding: 6px 12px; }
+  .sora-widget .sora-welcome h2 { font-size: 16px; margin: 0; }
+  #sora-panel:modal .sora-composer { padding-block: 5px; }
+  #sora-panel:modal .sora-disclosure { margin-bottom: 3px; font-size: 11px; }
+}
+
+@media (max-width: 760px) and (max-height: 600px), (max-height: 540px) and (max-width: 950px) {
+  .sora-inner .sora-chat { height: max(230px, calc(100dvh - var(--nav-height) - 32px)); }
+  .sora-inner .sora-welcome-icon { display: none; }
+}

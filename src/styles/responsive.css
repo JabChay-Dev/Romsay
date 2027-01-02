@@ -23,9 +23,23 @@
   .nav-actions .language {
     display: none;
   }
+  .nav-wrap { gap: 8px; }
   .nav-actions { margin-left: auto; }
-  .account-menu .account-details { right: -48px; max-width: calc(100vw - 64px); }
-  :root { --nav-height: 72px; }
+  .nav-actions, .menu-toggle { flex: none; }
+  .site-header .account-details, .mobile-nav.is-open {
+    max-height: calc(100dvh - var(--nav-height) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .account-menu .account-details { right: -52px; max-width: calc(100vw - 40px); }
+  :root { --nav-height: 68px; }
+  html { scroll-padding-top: var(--nav-height); }
+  .footer-links { gap: 0; }
+  .site-header:has(.mobile-nav.is-open) { z-index: 31; }
+  .footer-links a { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
+  .footer-bottom { font-size: 12px; }
+  .heading-row h2 { flex: none; }
+  .support-copy { padding: 44px 0 40px 30px; }
   .menu-toggle {
     display: grid;
     place-items: center;
@@ -92,16 +106,29 @@
     display: none;
   }
 }
-@media (max-width: 600px) {
-  html {
-    scroll-padding-top: 72px;
-  }
-  .container {
-    width: calc(100% - 40px);
-  }
+@media (max-width: 760px) {
+  :root { --gutter: clamp(16px, 5vw, 28px); }
+  .container { width: calc(100% - 2 * var(--gutter)); }
+  .profile-page { width: calc(100% - 2 * var(--gutter)); margin: 24px auto 56px; }
+  .profile-page h1 { font: 700 34px/1.15 Manrope, sans-serif; letter-spacing: -.04em; margin-bottom: 20px; }
+  .hero .hero-grid { min-height: 0; }
+  .hero-art { max-width: 480px; width: 100%; justify-self: center; }
+  .mobile-nav.is-open { padding-inline: var(--gutter); }
+  .site-header .back-home { font-size: 14px; gap: 7px; }
+  .button-row .button, .support-copy .button { font-size: 14px; min-height: 48px; }
+  .support-copy .button { padding-inline: 14px; gap: 10px; }
+  .trust strong, .trust span:not(.trust-icon) { font-size: 13px; }
+  .hero-description { line-height: 1.65; }
+  .hero h1 { text-wrap: balance; }
+  .eyebrow { letter-spacing: 1.45px; }
+  .section-heading h2, .quote-inner h2, .support-copy h2 { text-wrap: balance; }
+  body:has(.sora-widget) .footer { padding-bottom: 64px; }
+  .footer-bottom { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .footer-brand p { font-size: 14px; }
+
   .hero-grid {
     grid-template-columns: 1fr;
-    padding-top: 32px;
+    padding-top: 22px;
     padding-bottom: 0;
     gap: 0;
   }
@@ -109,7 +136,7 @@
     padding: 10px 0 0;
   }
   .hero h1 {
-    font-size: clamp(43px, 11vw, 56px);
+    font-size: clamp(36px, 11.4vw, 56px);
     letter-spacing: -2.5px;
     line-height: 1.12;
     margin: 20px 0;
@@ -153,7 +180,7 @@
     letter-spacing: 1px;
   }
   .section {
-    padding: 70px 0;
+    padding: 52px 0;
   }
   .section-heading h2,
   .support-copy h2 {
@@ -185,16 +212,16 @@
     font-size: 15px;
   }
   .feature-card p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .card-label {
-    font-size: 8px;
+    font-size: 10px;
   }
   .disclaimer {
     line-height: 1.7;
   }
   .quote-inner {
-    padding: 78px 0;
+    padding: 60px 0;
   }
   .quote-inner h2 {
     font-size: 42px;
@@ -242,7 +269,7 @@
     flex-direction: column;
   }
   .support-copy {
-    padding: 42px 26px 0;
+    padding: 32px clamp(18px, 6vw, 36px) 0;
   }
   .support-copy h2 {
     font-size: 34px;
@@ -273,8 +300,8 @@
   }
   .footer-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 35px;
-    padding-bottom: 45px;
+    gap: 24px;
+    padding-bottom: 26px;
   }
   .footer-brand {
     grid-column: 1/-1;
@@ -286,10 +313,6 @@
     flex-direction: column;
     gap: 7px;
   }
-  .mobile-nav.is-open {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
 }
 @media (max-width: 360px) {
   .features-grid {
@@ -298,12 +321,11 @@
   .feature-card {
     min-height: 245px;
   }
-  .hero h1 {
-    font-size: 40px;
-  }
-  .button-row .button {
-    font-size: 11px;
-  }
+  .hero-bottom { gap: 12px; }
+  .hero-bottom > span:last-child { text-align: right; }
+  .hero-art { height: 324px; }
+  .hero-art .art-circle { width: 238px; }
+  .hero-art .art-orbit { width: 258px; }
   .art-note {
     transform: scale(0.9);
   }
@@ -327,7 +349,7 @@
   }
 }
 
-@media (max-width: 430px) {
+@media (max-width: 520px) {
   .features-grid {
     grid-template-columns: 1fr;
   }
