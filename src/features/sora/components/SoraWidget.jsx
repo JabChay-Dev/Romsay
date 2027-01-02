@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { MessageCircleHeart, X } from 'lucide-react';
 import ChatWindow from './ChatWindow';
 import useSoraChat from '../hooks/useSoraChat';
@@ -16,10 +16,43 @@ export default function SoraWidget() {
   const launcher = useRef(null);
 
   const panel = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const target = panel.current.querySelector('input, .sora-action') || panel.current;
-    target.focus({ preventScroll: true });
+    const dialog = panel.current;
+    const compact = window.matchMedia('(max-width: 600px), (max-height: 540px)');
+    const viewport = window.visualViewport;
+
+    function resize() {
+      const top = viewport?.offsetTop ?? 0;
+      const height = viewport?.height ?? window.innerHeight;
+      dialog.style.setProperty('--visible-height', height + 'px');
+      dialog.style.setProperty('--visible-bottom', top + height + 'px');
+    }
+
+    function present() {
+      const typing = dialog.querySelector('input') === document.activeElement;
+      dialog.close();
+      if (compact.matches) {
+        resize();
+        dialog.showModal();
+        const target = typing ? dialog.querySelector('input') : dialog.querySelector('.sora-dismiss');
+        target?.focus({ preventScroll: true });
+      } else {
+        dialog.show();
+        dialog.querySelector('input, .sora-action')?.focus({ preventScroll: true });
+      }
+    }
+
+    present();
+    compact.addEventListener('change', present);
+    viewport?.addEventListener('resize', resize);
+    viewport?.addEventListener('scroll', resize);
+    return () => {
+      compact.removeEventListener('change', present);
+      viewport?.removeEventListener('resize', resize);
+      viewport?.removeEventListener('scroll', resize);
+      dialog.close();
+    };
   }, [open]);
 
   function close() {
@@ -45,7 +78,14 @@ export default function SoraWidget() {
         {open ? <X aria-hidden="true" /> : <MessageCircleHeart aria-hidden="true" />}
         {open ? 'Close chat' : 'Sora AI'}
       </button>
-      <div ref={panel} tabIndex={-1} hidden={!open} id="sora-panel" role="dialog" aria-label="Sora AI chat">
+      <dialog ref={panel} hidden={!open} id="sora-panel" aria-label="Sora AI chat"
+        onCancel={event => { event.preventDefault(); close(); }}
+        onClick={event => {
+          if (event.target !== event.currentTarget) return;
+          const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < left || event.clientX > right ||
+              event.clientY < top || event.clientY > bottom) close();
+        }}>
         {user ? (
           <AccountChat key={user.id} onClose={close} />
         ) : (
@@ -66,7 +106,7 @@ export default function SoraWidget() {
         <p className="sora-disclosure">
           For urgent help, contact local emergency services.
         </p>
-      </div>
+      </dialog>
     </aside>
   );
 }

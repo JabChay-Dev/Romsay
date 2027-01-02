@@ -31,6 +31,8 @@ export function AuthProvider({ children }) {
   }, []);
   const user = session?.user;
   const userId = user?.id;
+  const [pendingPhoto, setPendingPhoto] = useState(null);
+  useEffect(() => { setPendingPhoto(null); }, [userId]);
   const [identity, setIdentity] = useState(null);
   const updateIdentity = useCallback(row => {
     setIdentity(identityFor(userId, row));
@@ -69,6 +71,6 @@ export function AuthProvider({ children }) {
     if (error) throw error;
     window.location.replace('/');
   }
-  return <AuthContext.Provider value={{ session, user, displayName, avatarUrl, updateIdentity, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ session, user, displayName, avatarUrl, updateIdentity, pendingPhoto, setPendingPhoto, loading, authError, signIn, signOut }}>{children}</AuthContext.Provider>;
 }
 export const useAuth = () => useContext(AuthContext);

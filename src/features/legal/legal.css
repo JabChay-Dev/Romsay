@@ -82,6 +82,9 @@
   .legal { padding-block: 24px 56px; }
   .legal-layout { display: block; margin-top: 24px; }
   .legal nav { position: static; max-height: none; padding: 6px 0 24px; }
-  .legal nav a { padding: 10px 0; }
+  .legal > header { padding: 22px; }
+  .legal nav a, .legal-end a { display: flex; align-items: center; min-height: 44px; }
+  .legal-end { flex-wrap: wrap; gap: 8px; }
+  .legal-end a { gap: 5px; }
   .legal-copy section { padding-bottom: 22px; }
 }
