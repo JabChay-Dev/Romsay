@@ -29,8 +29,8 @@
 }
 .profile-account strong { display: block; font-size: 20px; color: var(--ink); margin-bottom: 3px; }
 .profile-account .account-avatar {
-  width: 56px;
-  height: 56px;
+  width: 76px;
+  height: 76px;
   font: 600 24px Georgia,serif;
   background: #963f5d;
   color: white;
@@ -87,22 +87,45 @@
 
 .profile-card .filter-trigger { display: flex; }
 .profile-card .filter-trigger[data-state=open] { border-color: #aa526e; }
-.photo-controls, .profile-card .sora-sharing { display: flex; gap: 12px; align-items: center; }
-.photo-controls { flex-wrap: wrap; margin-bottom: 20px; }
-.photo-controls label, .photo-controls button, .birth-date button {
-  position: relative;
-  cursor: pointer;
-  padding: 9px 12px;
-  background: #fcf0f4;
+.profile-card .sora-sharing { display: flex; gap: 12px; align-items: center; }
+.photo-editor { position: relative; flex: none; }
+.photo-trigger { display: block; position: relative; border-radius: 50%; border: 0; padding: 0; background: none; }
+.photo-trigger span {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   color: #883651;
-  border: none;
-  border-radius: 12px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #57233330;
+}
+.photo-trigger:is(:focus-visible, [aria-expanded=true]) { outline: 2px solid #a34764; outline-offset: 3px; }
+.photo-options { position: absolute; left: 0; top: 100%; padding-top: 10px; z-index: 5; width: 202px; }
+.photo-options > div {
+  padding: 6px;
+  background: white;
+  border: 1px solid #eedde3;
+  border-radius: 15px;
+  box-shadow: 0 12px 32px #5930431c;
+}
+.photo-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  color: #74344d;
+  border-radius: 10px;
   font: 600 14px 'DM Sans',sans-serif;
 }
-.photo-controls input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.photo-controls label:focus-within { outline: 2px solid #aa526e; }
+.photo-options button, .birth-date button { border: 0; background: transparent; }
+.photo-options button:is(:hover,:focus-visible) { background: #f7e3ea; }
 .birthday { grid-column: 1 / -1; max-width: 360px; font-weight: 600; color: #483740; }
-.birth-date button { float: right; padding: 0 4px; background: transparent; }
+.birth-date button { float: right; padding: 0 4px; color: #883651; font: 600 14px "DM Sans",sans-serif; }
 .date-parts { clear: both; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; }
 .date-parts .filter-trigger { padding: 8px; gap: 2px; }
 .profile-card .sora-sharing { align-items: flex-start; }

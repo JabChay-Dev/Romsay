@@ -1,3 +1,4 @@
+import PhotoEditor from './PhotoEditor';
 import Dropdown from '../../components/Dropdown';
 import BirthDate from './BirthDate';
 import { profilePhoto } from './photo';
@@ -177,7 +178,10 @@ function Editor({ user }) {
       <h1>My <em>profile</em></h1>
       <div className="profile-card">
         <div className="profile-account">
-          <Avatar preview={draft?.hide_provider_photo ? draft.avatar_data : undefined} />
+          {draft ? (
+            <PhotoEditor draft={draft} providerPhoto={user.user_metadata?.avatar_url}
+              busy={busy} choosePhoto={choosePhoto} edit={edit} />
+          ) : <Avatar />}
           <div><strong>{displayName}</strong>{user.email}</div>
         </div>
         {status === 'loading' && <p role="status">Loading profile…</p>}
@@ -187,15 +191,6 @@ function Editor({ user }) {
         }}>Try again</button></p>}
         {draft && <form onSubmit={save}>
           <fieldset disabled={busy}>
-            <div className="photo-controls">
-              <label>Change photo
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
-              </label>
-              {(draft.avatar_data || (!draft.hide_provider_photo && user.user_metadata?.avatar_url)) &&
-                <button type="button" onClick={() => edit({ avatar_data: null, hide_provider_photo: true })}>Remove photo</button>}
-              {draft.hide_provider_photo && user.user_metadata?.avatar_url &&
-                <button type="button" onClick={() => edit({ avatar_data: null, hide_provider_photo: false })}>Use Google photo</button>}
-            </div>
             {status === 'processing' && <p role="status">Preparing photo…</p>}
             {status === 'photo-error' && <p role="alert">Choose a readable JPG, PNG or WebP up to 8 MB.</p>}
             {groups.map(({ title, Icon, fields }) => (
