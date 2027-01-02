@@ -124,20 +124,11 @@
 .mobile-nav {
   display: none;
 }
-.account-menu summary span {
-  max-width: 9vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 @media (max-width: 1240px) {
   .nav-wrap { gap: 16px; }
   .desktop-nav { gap: 16px; }
   .nav-actions { gap: 13px; }
 }
-@media (max-width: 940px) {
-  .nav-actions .account-menu summary span { max-width: 46px; }
-}
-
 .back-home {
   display: inline-flex;
   align-items: center;
@@ -159,22 +150,17 @@
 
 .account-menu { position: relative; }
 .account-menu summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 10px 5px 5px;
-  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   cursor: pointer;
 }
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-menu summary:hover,
 .account-menu[open] summary { background: #f8e9ee; }
-.account-chevron {
-  flex: none;
-  color: #984561;
-  transition: transform .2s;
-}
-.account-menu[open] .account-chevron { transform: rotate(180deg); }
+.account-menu summary:focus-visible { outline: 2px solid #a34764; }
 .account-avatar {
   display: grid;
   place-items: center;
@@ -232,8 +218,7 @@
 .account-details .profile-link { background: white; color: var(--ink); }
 .account-details .profile-link:hover { background: #fff5f7; }
 
-.nav-account { display: flex; align-items: center; gap: 3px; }
-.nav-account .nav-photo, .account-identity .nav-photo {
+.account-identity .nav-photo {
   display: grid;
   flex: none;
   padding: 0;
@@ -245,7 +230,7 @@
   background: transparent;
   cursor: pointer;
 }
-.nav-photo:is(:hover, :focus-visible) { outline: 2px solid #a34764; outline-offset: 2px; }
+.nav-photo:focus-visible, .account-identity .nav-photo:hover { outline: 2px solid #a34764; outline-offset: 2px; }
 
 .language-option { display: flex; align-items: center; gap: 10px; }
 .language-option img { width: 22px; height: 22px; border-radius: 50%; }

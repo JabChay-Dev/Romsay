@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, RotateCcw, Trash2 } from 'lucide-react';
+import { Camera, ImagePlus, Trash2 } from 'lucide-react';
 import Avatar from '../../components/Avatar';
 
 export default function PhotoEditor({ draft, providerPhoto, busy, choosePhoto, edit }) {
@@ -54,11 +54,6 @@ export default function PhotoEditor({ draft, providerPhoto, busy, choosePhoto, e
                 close();
                 edit({ avatar_data: null, hide_provider_photo: true });
               }}><Trash2 size={17} />Remove photo</button>}
-            {draft.hide_provider_photo && providerPhoto &&
-              <button type="button" onClick={() => {
-                close();
-                edit({ avatar_data: null, hide_provider_photo: false });
-              }}><RotateCcw size={17} />Use Google photo</button>}
           </div>
         </div>
       )}

@@ -3,7 +3,7 @@ import Avatar from './Avatar';
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut, UserRound, Menu, X } from 'lucide-react';
+import { LogOut, UserRound, Menu, X } from 'lucide-react';
 import usFlag from 'flag-icons/flags/1x1/us.svg';
 import khFlag from 'flag-icons/flags/1x1/kh.svg';
 
@@ -78,21 +78,17 @@ export default function Navbar({ showBack, hideLogin = false }) {
         <div className="nav-actions">
           <LanguagePicker />
           {!loading && (user ? (
-            <div className="nav-account">
-              <PhotoButton key={user.id} />
-              <details className="account-menu" ref={account} onKeyDown={event => {
-                if (event.key === 'Escape' && account.current.open) {
-                  account.current.open = false;
-                  account.current.querySelector('summary').focus();
-                }
-              }}>
-                <summary>
-                  <span>{displayName}</span>
-                  <ChevronDown className="account-chevron" size={16} aria-hidden="true" />
-                </summary>
-                <AccountDetails user={user} />
-              </details>
-            </div>
+            <details className="account-menu" ref={account} onKeyDown={event => {
+              if (event.key === 'Escape' && account.current.open) {
+                account.current.open = false;
+                account.current.querySelector('summary').focus();
+              }
+            }}>
+              <summary aria-label={`Account menu for ${displayName}`}>
+                <Avatar />
+              </summary>
+              <AccountDetails user={user} />
+            </details>
           ) : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
         </div>
         <button

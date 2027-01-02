@@ -102,6 +102,7 @@
   border-radius: 50%;
   box-shadow: 0 2px 8px #57233330;
 }
+.photo-editor:hover .photo-trigger:enabled,
 .photo-trigger:focus-visible, .photo-options-trigger:focus-visible { outline: 2px solid #a34764; outline-offset: 3px; }
 .photo-options { position: absolute; left: 0; top: 100%; padding-top: 10px; z-index: 5; width: 202px; }
 .photo-options > div {
