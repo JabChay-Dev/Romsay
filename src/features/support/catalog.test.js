@@ -32,3 +32,9 @@ test('hide contacts at 90 days Cambodia time', () => {
   assert.ok(matches(sample, {}, end - 1));
   assert.equal(matches(sample, {}, end), false);
 });
+
+test('Spanish assessment filter returns a reviewed practitioner', () => {
+  const now = Date.parse('2027-01-02T12:00:00+07:00');
+  const result = providers.filter(p => matches(p, { language: 'es', service: 'assessment' }, now));
+  assert.ok(result.some(p => p.name === 'Mariana Ramírez Zavala'));
+});

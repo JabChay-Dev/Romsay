@@ -3,7 +3,7 @@ import Avatar from './Avatar';
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
-import { LogOut, UserRound, Menu, X } from 'lucide-react';
+import { LogIn, LogOut, UserRound, Menu, X } from 'lucide-react';
 import usFlag from 'flag-icons/flags/1x1/us.svg';
 import khFlag from 'flag-icons/flags/1x1/kh.svg';
 
@@ -29,7 +29,7 @@ function LanguageOption({ flag, name, upcoming }) {
 function LanguagePicker() {
   return (
     <div className="language">
-      <Dropdown title="Language, English" menuClass="language-menu" empty={null} value="en" onChange={() => {}}
+      <Dropdown title="Language, English" menuClass="language-menu" searchable={false} empty={null} value="en" onChange={() => {}}
         trigger={<img src={usFlag} alt="" />}
         options={[
           ['en', <LanguageOption flag={usFlag} name="English" />, false, 'English'],
@@ -77,19 +77,20 @@ export default function Navbar({ showBack, hideLogin = false }) {
         </nav>
         <div className="nav-actions">
           <LanguagePicker />
-          {!loading && (user ? (
-            <details className="account-menu" ref={account} onKeyDown={event => {
+          {!loading && (user || !hideLogin) && (
+            <details className="account-menu" ref={account} onToggle={event => { if (event.currentTarget.open) setOpen(false); }}
+              onKeyDown={event => {
               if (event.key === 'Escape' && account.current.open) {
                 account.current.open = false;
                 account.current.querySelector('summary').focus();
               }
             }}>
-              <summary aria-label={`Account menu for ${displayName}`}>
+              <summary aria-label={user ? `Account menu for ${displayName}` : 'Account menu'}>
                 <Avatar />
               </summary>
-              <AccountDetails user={user} />
+              {user ? <AccountDetails user={user} /> : <GuestProfile />}
             </details>
-          ) : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
+          )}
         </div>
         <button
           className="menu-toggle"
@@ -113,9 +114,21 @@ export default function Navbar({ showBack, hideLogin = false }) {
           </HomeLink>
         ))}
         <LanguagePicker />
-        {!loading && (user ? <AccountDetails user={user} /> : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
       </nav>
     </header>
+  );
+}
+
+function GuestProfile() {
+  return (
+    <div className="account-details">
+      <a className="profile-link" href="/login?next=/profile">
+        <UserRound size={17} aria-hidden="true" /> My profile
+      </a>
+      <a className="profile-link" href="/login">
+        <LogIn size={17} aria-hidden="true" /> Sign in
+      </a>
+    </div>
   );
 }
 

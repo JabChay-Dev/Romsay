@@ -9,6 +9,7 @@ export const labels = {
   assessment: ['Assessment', 'ការវាយតម្លៃ'],
   kh: ['Khmer', 'ខ្មែរ'],
   en: ['English', 'អង់គ្លេស'],
+  es: ['Spanish', 'អេស្ប៉ាញ'],
   fr: ['French', 'បារាំង'],
 };
 const sombok = {
@@ -19,10 +20,29 @@ const sombok = {
   place: 'pp',
   checked: '2026-12-30',
   via: 'Sombok Psychology',
+  icon: 'sombok.webp',
 };
+const bamboo = {
+  place: 'pp',
+  phone: '012 208 318',
+  email: 'admin@thebamboocentre.com',
+  url: 'https://www.thebamboocentre.com/our-team/',
+  checked: '2027-01-02',
+  icon: 'bamboo.png',
+};
+
+function sombokProfessional(name, slug, info, languages = ['kh', 'en'], services = ['therapy']) {
+  return {
+    ...sombok, name, info, languages, services, checked: '2027-01-02',
+    url: 'https://www.sombokpsychology.com/our-team/' + slug,
+  };
+}
+
+// Offline fallback for installations without Supabase.
 export const providers = [
   {
     name: 'TPO Treatment Center',
+    icon: 'tpo.jpg',
     type: 'clinic',
     phone: '016 222 597',
     url: 'https://tpocambodia.org/contact-us/',
@@ -38,6 +58,7 @@ export const providers = [
   },
   {
     name: 'Optimistic Counselling',
+    icon: 'optimistic.webp',
     type: 'clinic',
     phone: '096 204 4227',
     email: 'optimisticcounselling@gmail.com',
@@ -71,6 +92,75 @@ export const providers = [
       'អ្នកចិត្តវិទ្យាដែលមានបទពិសោធន៍ជួយយុវវ័យ យុវជន និងស្ត្រី។',
     ],
   },
+  {
+    ...bamboo,
+    type: 'clinic',
+    name: 'The Bamboo Centre',
+    services: ['therapy', 'family', 'assessment'],
+    languages: ['kh', 'en'],
+    info: [
+      'Counselling for children, teens and adults, including couples and family therapy. Assessments are also available.',
+      'ការប្រឹក្សាសម្រាប់កុមារ យុវវ័យ និងមនុស្សពេញវ័យ រួមទាំងការព្យាបាលគូស្វាមីភរិយា និងគ្រួសារ។ មានសេវាវាយតម្លៃផងដែរ។',
+    ],
+  },
+  {
+    ...bamboo,
+    type: 'person',
+    name: 'Dr. Derek Mitchell',
+    via: 'The Bamboo Centre',
+    services: ['therapy'],
+    languages: [],
+    info: [
+      'Clinical psychologist supporting adults and adolescents with anxiety, depression, grief and the effects of trauma.',
+      'អ្នកចិត្តវិទ្យាគ្លីនិកដែលជួយមនុស្សពេញវ័យ និងយុវវ័យដែលមានការថប់បារម្ភ ជំងឺធ្លាក់ទឹកចិត្ត ទុក្ខសោក និងផលប៉ះពាល់ពីរបួសផ្លូវចិត្ត។',
+    ],
+  },
+  {
+    ...bamboo,
+    type: 'person',
+    name: 'Serey Samchet',
+    via: 'The Bamboo Centre',
+    services: ['therapy'],
+    languages: [],
+    info: [
+      'Clinical psychologist with experience in arts therapy and trauma support for children and adults.',
+      'អ្នកចិត្តវិទ្យាគ្លីនិកដែលមានបទពិសោធន៍ព្យាបាលតាមរយៈសិល្បៈ និងជួយកុមារ និងមនុស្សពេញវ័យដែលមានរបួសផ្លូវចិត្ត។',
+    ],
+  },
+  {
+    type: 'clinic',
+    name: 'Sunrise Mental Clinic',
+    phone: '012 545 565',
+    place: 'pp',
+    checked: '2027-01-02',
+    url: 'https://cambodia.embassy.gov.au/penh/MedicalServiceProviders.html',
+    services: ['therapy'],
+    languages: [],
+    info: [
+      'Outpatient psychological care and counselling in Tuol Tompong 2, Phnom Penh.',
+      'សេវាព្យាបាលផ្លូវចិត្ត និងការប្រឹក្សាសម្រាប់អ្នកជំងឺក្រៅ នៅទួលទំពូងទី២ ភ្នំពេញ។',
+    ],
+  },
+  sombokProfessional('Chendamony Sokun', 'chenda', [
+    'Counselling for adults, children and couples using a trauma-informed approach.',
+    'ការប្រឹក្សាសម្រាប់មនុស្សពេញវ័យ កុមារ និងគូស្វាមីភរិយា ដោយគិតគូរពីរបួសផ្លូវចិត្ត។',
+  ]),
+  sombokProfessional('Channan Nou', 'channan', [
+    'Psychologist offering counselling to children, teenagers and adults in Khmer and English.',
+    'អ្នកចិត្តវិទ្យាផ្តល់ការប្រឹក្សាដល់កុមារ យុវវ័យ និងមនុស្សពេញវ័យ ជាភាសាខ្មែរ និងអង់គ្លេស។',
+  ]),
+  sombokProfessional('Mariana Ramírez Zavala', 'mariana', [
+    'Psychoeducational assessments to understand learning differences and disabilities.',
+    'ការវាយតម្លៃផ្នែកចិត្តវិទ្យាអប់រំ ដើម្បីយល់ពីភាពខុសគ្នា និងពិការភាពក្នុងការសិក្សា។',
+  ], ['es', 'en'], ['assessment']),
+  sombokProfessional('Ruth Rossi', 'ruth', [
+    'Psychotherapist using narrative therapy to help clients explore their experiences and relationships.',
+    'អ្នកព្យាបាលផ្លូវចិត្តដែលប្រើការនិទានរឿង ដើម្បីជួយស្វែងយល់ពីបទពិសោធន៍ និងទំនាក់ទំនងរបស់ខ្លួន។',
+  ], ['en']),
+  sombokProfessional('Matthew Stock', 'matthew', [
+    'Counselling for individuals, couples and families, with experience in trauma support.',
+    'ការប្រឹក្សាសម្រាប់បុគ្គល គូស្វាមីភរិយា និងគ្រួសារ ដោយមានបទពិសោធន៍ជួយអ្នកមានរបួសផ្លូវចិត្ត។',
+  ], ['en'], ['therapy', 'family']),
 ];
 const normalize = (s) => s.normalize().toLowerCase().replaceAll('\u200b', '').trim();
 export function matches(p, { query = '', type, service, place, language }, now) {

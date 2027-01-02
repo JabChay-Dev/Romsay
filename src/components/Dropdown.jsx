@@ -7,7 +7,7 @@ function normalize(text) {
   return text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-export default function Dropdown({ title, options, value, onChange, empty = title, trigger, menuClass = '' }) {
+export default function Dropdown({ title, options, value, onChange, empty = title, trigger, menuClass = '', searchable = true }) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -39,7 +39,7 @@ export default function Dropdown({ title, options, value, onChange, empty = titl
 
   function navigate(event) {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' || (!searchable && event.key === ' ')) {
       event.preventDefault();
       if (active !== undefined) select(active);
     } else if (enabled.length && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
@@ -63,15 +63,20 @@ export default function Dropdown({ title, options, value, onChange, empty = titl
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className={`filter-menu ${menuClass}`} aria-label={title} sideOffset={6} collisionPadding={12}>
-          <div className="filter-search">
-            <Search size={16} aria-hidden="true" />
-            <input role="combobox" aria-label={'Search ' + title} placeholder="Search…"
-              autoComplete="off" aria-autocomplete="list" aria-expanded="true"
-              aria-controls={listId} aria-activedescendant={activeId} value={query}
-              onChange={event => { setQuery(event.target.value); setHighlight(null); }}
-              onKeyDown={navigate} />
-          </div>
-          <div id={listId} role="listbox" aria-label={title} className="filter-results">
+          {searchable && (
+            <div className="filter-search">
+              <Search size={16} aria-hidden="true" />
+              <input role="combobox" aria-label={'Search ' + title} placeholder="Search…"
+                autoComplete="off" aria-autocomplete="list" aria-expanded="true"
+                aria-controls={listId} aria-activedescendant={activeId} value={query}
+                onChange={event => { setQuery(event.target.value); setHighlight(null); }}
+                onKeyDown={navigate} />
+            </div>
+          )}
+          <div id={listId} role="listbox" aria-label={title} className="filter-results"
+            tabIndex={searchable ? undefined : 0}
+            aria-activedescendant={searchable ? undefined : activeId}
+            onKeyDown={searchable ? undefined : navigate}>
             {results.map(([key, label, disabled], i) => (
               <div key={key} id={listId + '-' + i} role="option" className="filter-option"
                 aria-selected={key === value} aria-disabled={!!disabled}

@@ -20,9 +20,11 @@
 }
 @media (max-width: 850px) {
   .desktop-nav,
-  .nav-actions {
+  .nav-actions .language {
     display: none;
   }
+  .nav-actions { margin-left: auto; }
+  .account-menu .account-details { right: -48px; max-width: calc(100vw - 64px); }
   :root { --nav-height: 72px; }
   .menu-toggle {
     display: grid;

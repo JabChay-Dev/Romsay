@@ -48,17 +48,14 @@
   color: #5d5057;
 }
 .desktop-nav a,
-.nav-login,
 .language,
 .account-menu summary {
   white-space: nowrap;
 }
-.desktop-nav a,
-.nav-login {
+.desktop-nav a {
   transition: color 0.2s;
 }
 .desktop-nav a:hover,
-.nav-login:hover,
 .mobile-nav a:hover {
   color: #a34764;
 }
@@ -92,9 +89,6 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-}
-.nav-login {
-  padding: 11px 0;
 }
 .button {
   min-height: 52px;
@@ -160,7 +154,9 @@
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-menu summary:hover,
 .account-menu[open] summary { background: #f8e9ee; }
-.account-menu summary:focus-visible { outline: 2px solid #a34764; }
+.account-menu summary .account-avatar { outline: 1px solid #d7a3b4; outline-offset: 2px; }
+.account-menu summary:is(:hover, :focus-visible) .account-avatar,
+.account-menu[open] summary .account-avatar { outline: 2px solid #a34764; }
 .account-avatar {
   display: grid;
   place-items: center;

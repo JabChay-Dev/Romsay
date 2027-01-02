@@ -14,14 +14,15 @@ import {
   UserRound,
   ArrowUpRight,
 } from 'lucide-react';
-import { providers, labels, matches } from './catalog';
+import { supabase } from '../../auth/supabase';
+import { providers as fallback, labels, matches } from './catalog';
 import './directory.css';
 
 const filters = [
   ['type', 'Provider', ['clinic', 'person']],
   ['service', 'Service', ['therapy', 'family', 'assessment', 'psychiatry']],
   ['place', 'Location or phone', ['pp', 'remote']],
-  ['language', 'Language', ['kh', 'en', 'fr']],
+  ['language', 'Language', ['kh', 'en', 'fr', 'es']],
 ];
 
 function DirectoryFilter({ title, options, value, onChange }) {
@@ -31,6 +32,7 @@ function DirectoryFilter({ title, options, value, onChange }) {
 
 function Card({ p }) {
   const details = useRef(null);
+  const [failedIcon, setFailedIcon] = useState(null);
   const [copied, setCopied] = useState(false);
   const phoneUrl = 'tel:+855' + p.phone.replace(/\s/g, '').slice(1);
   const Icon = p.via ? UserRound : Building2;
@@ -48,7 +50,10 @@ function Card({ p }) {
     <article className="provider" data-type={p.type}>
       <header>
         <span>
-          <Icon size={23} />
+          {p.icon && failedIcon !== p.icon ? (
+            <img className="provider-logo" src={'/providers/' + p.icon} alt=""
+              onError={() => setFailedIcon(p.icon)} />
+          ) : <Icon size={23} aria-hidden="true" />}
         </span>
         <div>
           <small>
@@ -132,6 +137,23 @@ export default function SupportDirectory() {
     return () => { document.title = previousTitle; };
   }, []);
 
+  const [providers, setProviders] = useState(supabase ? null : fallback);
+  useEffect(() => {
+    if (!supabase) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const { data, error } = await supabase.from('support_providers')
+          .select('*').abortSignal(controller.signal);
+        if (!controller.signal.aborted) setProviders(error ? fallback : data);
+      } catch {
+        if (!controller.signal.aborted) setProviders(fallback);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, []);
+
   const [values, setValues] = useState({});
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -144,7 +166,7 @@ export default function SupportDirectory() {
     };
   }, []);
   const update = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
-  const results = providers
+  const results = (providers ?? [])
     .filter((p) => matches(p, values, now))
     .sort((a, b) => a.name.localeCompare(b.name));
   const search = 'Search by name or service';
@@ -184,7 +206,7 @@ export default function SupportDirectory() {
       </div>
       <div className="dir-row">
         <strong role="status">
-          {results.length} {results.length === 1 ? 'result' : 'results'}
+          {providers ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'Loading contacts…'}
         </strong>
         <button onClick={() => setValues({})}>Clear all</button>
       </div>
@@ -193,7 +215,7 @@ export default function SupportDirectory() {
           <Card key={p.name} p={p} />
         ))}
       </div>
-      {!results.length && (
+      {providers && !results.length && (
         <p>
           {providers.some((p) => matches(p, {}, now))
             ? 'Try another search or clear the filters.'
