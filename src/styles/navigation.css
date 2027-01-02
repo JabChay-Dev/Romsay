@@ -88,6 +88,7 @@
 }
 .language [aria-expanded="true"] svg { transform: rotate(180deg); }
 .language img {
+  display: block;
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -168,7 +169,12 @@
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-menu summary:hover,
 .account-menu[open] summary { background: #f8e9ee; }
-.account-menu[open] summary svg { transform: rotate(180deg); }
+.account-chevron {
+  flex: none;
+  color: #984561;
+  transition: transform .2s;
+}
+.account-menu[open] .account-chevron { transform: rotate(180deg); }
 .account-avatar {
   display: grid;
   place-items: center;

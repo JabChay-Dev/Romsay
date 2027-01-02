@@ -21,7 +21,7 @@ function LanguagePicker() {
     <div className="language">
       <Dropdown title="Language, English" empty="English" value="" onChange={() => {}}
         trigger={<img src={usFlag} alt="" />}
-        options={[[ 'kh', <span><img src={khFlag} width="18" alt="" /> Khmer (coming soon)</span>, true ]]} />
+        options={[[ 'kh', <span><img src={khFlag} width="18" alt="" /> Khmer (coming soon)</span>, true, 'Khmer' ]]} />
     </div>
   );
 }
@@ -68,7 +68,7 @@ export default function Navbar({ showBack, hideLogin = false }) {
               <summary>
                 <Avatar />
                 <span>{displayName}</span>
-                <ChevronDown size={15} aria-hidden="true" />
+                <ChevronDown className="account-chevron" size={16} aria-hidden="true" />
               </summary>
               <AccountDetails user={user} />
             </details>
