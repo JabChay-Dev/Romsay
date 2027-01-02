@@ -4,6 +4,46 @@ import { useAuth } from '../../auth/AuthContext';
 import { supabase } from '../../auth/supabase';
 import './profile.css';
 
+const regions = new Intl.DisplayNames(['en'], { type: 'region' });
+const presets = {
+  pronouns: ['She/her', 'He/him', 'They/them', 'She/they', 'He/they', 'Any pronouns', 'Prefer not to say'],
+  gender: ['Woman', 'Man', 'Non-binary', 'Genderfluid', 'Agender', 'Prefer not to say'],
+  country: (
+    'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ ' +
+    'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR ' +
+    'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP ' +
+    'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ ' +
+    'NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ ' +
+    'TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
+  ).split(' ').map(code => regions.of(code)).sort((a, b) => a.localeCompare(b, 'en')),
+  preferred_language: [
+    'Arabic', 'Bengali', 'Burmese', 'Chinese', 'English', 'Filipino', 'French', 'German',
+    'Hindi', 'Indonesian', 'Italian', 'Japanese', 'Khmer', 'Korean', 'Lao', 'Malay',
+    'Portuguese', 'Russian', 'Spanish', 'Thai', 'Vietnamese',
+  ],
+};
+
+function ProfileChoice({ field, label, limit, value, custom, onChange }) {
+  const options = presets[field];
+  const editing = custom ?? (value !== '' && !options.includes(value));
+  return (
+    <div>
+      <label>{label}
+        <select name={field} value={editing ? 'custom' : value} onChange={event => {
+          const next = event.target.value;
+          onChange(next === 'custom' ? '' : next, next === 'custom');
+        }}>
+          <option value="">Not specified</option>
+          {options.map(option => <option key={option}>{option}</option>)}
+          <option value="custom">Enter my own…</option>
+        </select>
+      </label>
+      {editing && <input aria-label={label + ' (custom)'} placeholder={label} maxLength={limit}
+        value={value} onChange={event => onChange(event.target.value, true)} />}
+    </div>
+  );
+}
+
 const groups = [
   { title: 'Personal details', Icon: UserRound, fields: [
     ['preferred_name', 'Preferred name', 80],
@@ -38,6 +78,7 @@ export default function ProfilePage() {
 }
 
 function Editor({ user }) {
+  const [custom, setCustom] = useState({});
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState('loading');
@@ -73,6 +114,7 @@ function Editor({ user }) {
         .upsert({ user_id: user.id, ...fields }).select().single();
       if (error) throw error;
       const updated = values(data);
+      setCustom({});
       setSaved(updated);
       setDraft(updated);
       setStatus('saved');
@@ -107,7 +149,14 @@ function Editor({ user }) {
               <section key={title}>
                 <h2><Icon size={18} aria-hidden="true" />{title}</h2>
                 <div className="profile-grid">
-                  {fields.map(([key, label, limit]) => (
+                  {fields.map(([key, label, limit]) => presets[key] ? (
+                    <ProfileChoice key={key} field={key} label={label} limit={limit}
+                      value={draft[key]} custom={custom[key]} onChange={(value, editing) => {
+                        setCustom({ ...custom, [key]: editing });
+                        setDraft({ ...draft, [key]: value });
+                        setStatus('idle');
+                      }} />
+                  ) : (
                     <label key={key}>{label}
                       <input name={key} value={draft[key]} onChange={change} maxLength={limit}
                         {...(key === 'birth_date' ? { type: 'date', min: '0001-01-01', max: today, autoComplete: 'bday' } : {})} />
@@ -124,6 +173,7 @@ function Editor({ user }) {
               <span role="status">{status === 'saved' && 'Changes saved'}</span>
               {status === 'save-error' && <span role="alert">Couldn’t save. Please try again.</span>}
               <button type="button" disabled={!dirty} onClick={() => {
+                setCustom({});
                 setDraft(saved);
                 setStatus('idle');
               }}>Discard</button>

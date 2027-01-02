@@ -54,7 +54,7 @@
 }
 .profile-card section + section, .profile-actions { border-top: 1px solid #f1e5ea; padding-top: 18px; }
 .profile-card label { display: block; color: #483740; font-weight: 600; }
-.profile-card :is(input,textarea) {
+.profile-card :is(input,select,textarea) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -68,7 +68,7 @@
   font: 400 16px/1.45 'DM Sans',sans-serif;
   resize: vertical;
 }
-.profile-card :is(input,textarea):focus { outline: 2px solid #aa526e; }
+.profile-card :is(input,select,textarea):focus { outline: 2px solid #aa526e; }
 .profile-card small { display: block; text-align: right; color: #76666e; margin: 6px 0 16px; }
 .profile-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
 .profile-actions [role=status] { margin-right: auto; color: #316550; }
