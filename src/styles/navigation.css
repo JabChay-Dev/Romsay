@@ -152,7 +152,7 @@
   cursor: pointer;
 }
 .account-menu summary::-webkit-details-marker { display: none; }
-.account-menu summary:focus-visible .account-avatar {
+.account-menu summary:is(:hover, :focus-visible) .account-avatar {
   outline: 2px solid #a34764;
   outline-offset: 2px;
 }
