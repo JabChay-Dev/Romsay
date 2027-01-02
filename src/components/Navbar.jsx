@@ -41,7 +41,7 @@ function LanguagePicker() {
 
 export default function Navbar({ showBack, hideLogin = false }) {
   const [open, setOpen] = useState(false);
-  const { user, displayName, loading, pendingPhoto } = useAuth();
+  const { user, displayName, loading } = useAuth();
   const account = useRef(null);
   const menuToggle = useRef(null);
   const menu = useRef(null);
@@ -62,12 +62,6 @@ export default function Navbar({ showBack, hideLogin = false }) {
       document.removeEventListener('pointerdown', dismissMenu);
     };
   }, [open]);
-
-  useEffect(() => {
-    if (!pendingPhoto) return;
-    setOpen(false);
-    if (account.current) account.current.open = false;
-  }, [pendingPhoto]);
 
   useEffect(() => {
     function dismiss(event) {
@@ -158,29 +152,6 @@ function GuestProfile() {
   );
 }
 
-function PhotoButton() {
-  const { user, setPendingPhoto } = useAuth();
-  const file = useRef(null);
-  const profile = useRef(null);
-  return (
-    <>
-      <button type="button" className="nav-photo" aria-label="Change profile picture"
-        onClick={() => file.current.click()}>
-        <Avatar />
-      </button>
-      <input hidden type="file" ref={file} accept="image/jpeg,image/png,image/webp"
-        onChange={event => {
-          const selected = event.target.files[0];
-          event.target.value = '';
-          if (!selected) return;
-          setPendingPhoto({ userId: user.id, file: selected });
-          profile.current.click();
-        }} />
-      <a hidden ref={profile} href="/profile" />
-    </>
-  );
-}
-
 function AccountDetails({ user }) {
   const { signOut, displayName } = useAuth();
   const [error, setError] = useState(false);
@@ -188,7 +159,7 @@ function AccountDetails({ user }) {
   return (
     <div className="account-details">
       <div className="account-identity">
-        <PhotoButton key={user.id} />
+        <Avatar />
         <div>
           <strong>{displayName}</strong>
           <div>{user.email}</div>
