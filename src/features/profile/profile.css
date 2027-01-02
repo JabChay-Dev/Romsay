@@ -31,9 +31,6 @@
 .profile-account .account-avatar {
   width: 76px;
   height: 76px;
-  font: 600 24px Georgia,serif;
-  background: #963f5d;
-  color: white;
 }
 .profile-card form, .profile-card > p { padding: 22px var(--pad) 28px; margin: 0; }
 .profile-card p { margin-top: 0; line-height: 1.5; }
