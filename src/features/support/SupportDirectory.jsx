@@ -1,5 +1,8 @@
-import { useState, useEffect } from 'react';
+import * as Select from '@radix-ui/react-select';
+import { useState, useEffect, useRef } from 'react';
 import {
+  Info,
+  X,
   Search,
   Phone,
   Copy,
@@ -19,7 +22,31 @@ const filters = [
   ['language', 'Language', ['kh', 'en', 'fr']],
 ];
 
+function DirectoryFilter({ title, options, value, onChange }) {
+  return (
+    <Select.Root value={value || 'all'} onValueChange={key => onChange(key === 'all' ? '' : key)}>
+      <Select.Trigger className="filter-trigger" aria-label={title} data-active={!!value}>
+        <Select.Value />
+        <Select.Icon asChild><ChevronDown size={16} /></Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content className="filter-menu" position="popper" sideOffset={6} collisionPadding={12}>
+          <Select.Viewport>
+            {['all', ...options].map(key => (
+              <Select.Item key={key} value={key} className="filter-option">
+                <Select.ItemText>{key === 'all' ? title : labels[key][0]}</Select.ItemText>
+                <Select.ItemIndicator><Check size={16} /></Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  );
+}
+
 function Card({ p }) {
+  const details = useRef(null);
   const [copied, setCopied] = useState(false);
   const Icon = p.via ? UserRound : Building2;
   const label = (key) => labels[key][0];
@@ -40,10 +67,18 @@ function Card({ p }) {
         </span>
         <div>
           <small>
-            {label(p.type)} · {p.via || label('pp')}
+            {label(p.type)} · {p.via || label(p.place)}
           </small>
           <h3>{p.name}</h3>
         </div>
+        <button
+          className="provider-icon"
+          aria-label={`Details and source for ${p.name}`}
+          aria-haspopup="dialog"
+          onClick={() => details.current.showModal()}
+        >
+          <Info size={21} aria-hidden="true" />
+        </button>
       </header>
       <div className="tags">
         {[...p.services, ...(p.phoneService ? ['remote'] : [])].map((k) => (
@@ -51,26 +86,38 @@ function Card({ p }) {
         ))}
       </div>
       <p>{p.info[0]}</p>
-      <details>
-        <summary>
-          Details & source <ChevronDown size={16} />
-        </summary>
-        <p>
-          {label(p.place)} · {p.languages.map(label).join(', ') || 'Ask about languages'}
-        </p>
-        <p>Ask about fees and appointment times.</p>
-        {p.email && <a href={'mailto:' + p.email}>{p.email}</a>}
-        <a href={p.url} target="_blank" rel="noreferrer">
-          {new URL(p.url).hostname} <ArrowUpRight size={14} />
-        </a>
-      </details>
-      <small>Public source checked · {p.checked}</small>
+      <dialog
+        className="provider-dialog"
+        ref={details}
+        aria-label={`Details and source for ${p.name}`}
+        onClick={event => {
+          if (event.target === event.currentTarget) details.current.close();
+        }}
+      >
+        <div>
+          <div className="provider-title">
+            <h3>{p.name}</h3>
+            <button className="provider-icon" aria-label="Close" onClick={() => details.current.close()}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <p>{label(p.place)} � {p.languages.map(label).join(', ') || 'Ask about languages'}</p>
+          <p>Ask about fees and appointment times.</p>
+          {p.email && <a href={'mailto:' + p.email}>{p.email}</a>}
+          <footer>
+            <small>Public source checked � {p.checked}</small>
+            <a href={p.url} target="_blank" rel="noreferrer">
+              {new URL(p.url).hostname} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </footer>
+        </div>
+      </dialog>
       <div className="contact">
         <a href={'tel:+855' + p.phone.replace(/\s/g, '').slice(1)}>
           <Phone size={16} />
           {p.via ? 'Call clinic' : 'Call'} {p.phone}
         </a>
-        <button onClick={copy} aria-label={copied ? 'Copied' : 'Copy number'}>
+        <button className="provider-icon" onClick={copy} aria-label={copied ? 'Copied' : 'Copy number'}>
           {copied ? <Check /> : <Copy size={18} />}
         </button>
       </div>
@@ -80,7 +127,9 @@ function Card({ p }) {
 
 export default function SupportDirectory() {
   useEffect(() => {
+    const previousTitle = document.title;
     document.title = 'Find Professional Support | Romsay';
+    return () => { document.title = previousTitle; };
   }, []);
 
   const [values, setValues] = useState({});
@@ -94,10 +143,7 @@ export default function SupportDirectory() {
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  const field = (key) => ({
-    value: values[key] || '',
-    onChange: (e) => setValues({ ...values, [key]: e.target.value }),
-  });
+  const update = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
   const results = providers
     .filter((p) => matches(p, values, now))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -122,18 +168,18 @@ export default function SupportDirectory() {
             autoComplete="off"
             aria-label={search}
             placeholder={search}
-            {...field('query')}
+            value={values.query || ''}
+            onChange={event => update('query', event.target.value)}
           />
         </label>
         {filters.map(([key, title, options]) => (
-          <select key={key} aria-label={title} {...field(key)}>
-            <option value="">{title}</option>
-            {options.map((k) => (
-              <option key={k} value={k}>
-                {labels[k][0]}
-              </option>
-            ))}
-          </select>
+          <DirectoryFilter
+            key={key}
+            title={title}
+            options={options}
+            value={values[key]}
+            onChange={value => update(key, value)}
+          />
         ))}
       </div>
       <div className="dir-row">

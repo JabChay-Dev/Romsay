@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 156" fill="none">
+  <defs>
+    <linearGradient id="moon" x2=".75" y2="1">
+      <stop stop-color="#ffe6b7"/><stop offset="1" stop-color="#f6ac8e"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#f9dbe4"/><stop offset="1" stop-color="#fcecf0"/>
+    </linearGradient>
+    <path id="spark" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11Z"/>
+  </defs>
+  <ellipse cx="181" cy="86" rx="124" ry="46" transform="rotate(-13 181 86)" stroke="#eed9e2" stroke-dasharray="3 6"/>
+  <circle cx="178" cy="76" r="72" fill="#fff4ef"/>
+  <path d="M199 23C176 42 183 91 233 93A57 57 0 1 1 199 23" fill="url(#moon)"/>
+  <path d="M139 76q6 8 13 0m15 0q6 8 13 0m-24 12q4 4 8 0" stroke="#7f4950" stroke-width="2.6" stroke-linecap="round"/>
+  <g fill="#e58080" opacity=".65"><ellipse cx="137" cy="86" rx="7" ry="4"/><ellipse cx="182" cy="86" rx="7" ry="4"/></g>
+  <path fill="#eedff0" d="M35 116q0-20 24-19a29 29 0 0 1 55 0q23-3 25 19Z"/>
+  <path fill="url(#cloud)" d="M157 135q0-24 31-23a34 34 0 0 1 57-10q32-19 45 10q24-2 25 23Z"/>
+  <path fill="#fbe7ec" d="M88 143q3-14 20-12q15-26 36 0q19-3 22 12Z"/>
+  <g fill="#ca728e"><use href="#spark" x="233" y="48"/><use href="#spark" x="88" y="42"/><circle cx="281" cy="70" r="3"/><circle cx="52" cy="66" r="2"/></g>
+  <g fill="#eaaa65"><use href="#spark" x="299" y="88"/><use href="#spark" x="211" y="68"/><circle cx="115" cy="20" r="3"/><circle cx="264" cy="31" r="2.5"/></g>
+</svg>

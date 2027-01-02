@@ -74,7 +74,9 @@ export default function Features() {
 function FeatureCard({ icon: Icon, title, description, label, variant, number, href }) {
   const Tag = href ? 'a' : 'article';
   return (
-    <Tag href={href} className={`feature-card feature-card--${variant}`}>
+    <Tag
+      href={href}
+      className={`feature-card feature-card--${variant}`}>
       <div className="card-top">
         <div className="feature-icon">
           <Icon size={25} strokeWidth={1.6} />
@@ -86,9 +88,11 @@ function FeatureCard({ icon: Icon, title, description, label, variant, number, h
         <h3>{title}</h3>
         <p>{description}</p>
       </div>
-      <div className="card-arrow" aria-hidden="true">
-        <ArrowUpRight size={18} />
-      </div>
+      {href && (
+        <div className="card-arrow" aria-hidden="true">
+          <ArrowUpRight size={18} />
+        </div>
+      )}
     </Tag>
   );
 }

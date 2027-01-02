@@ -11,12 +11,6 @@
   .hero-grid {
     gap: 12px;
   }
-  .intro-inner {
-    gap: 16px;
-  }
-  .intro h2 {
-    font-size: 20px;
-  }
   .feature-card {
     padding: 19px;
   }
@@ -29,9 +23,7 @@
   .nav-actions {
     display: none;
   }
-  .site-header {
-    height: 72px;
-  }
+  :root { --nav-height: 72px; }
   .menu-toggle {
     display: grid;
     place-items: center;
@@ -45,7 +37,7 @@
   .mobile-nav.is-open {
     display: flex;
     position: absolute;
-    top: 72px;
+    top: var(--nav-height);
     left: 0;
     right: 0;
     background: #fffafb;
@@ -55,17 +47,11 @@
     border-bottom: 1px solid #eadde1;
     box-shadow: 0 15px 30px #51384312;
   }
-  .mobile-nav a:not(.button) {
+  .mobile-nav a {
     padding: 13px 0;
-    font-size: 14px;
-    font-weight: 700;
   }
   .mobile-nav .language {
-    padding: 14px 0;
-  }
-  .mobile-nav .button {
-    align-self: flex-start;
-    margin-top: 8px;
+    margin: 8px 0;
   }
   .hero-grid {
     min-height: 550px;
@@ -86,18 +72,6 @@
   .art-note > span {
     width: 28px;
     height: 28px;
-  }
-  .intro-inner {
-    flex-wrap: wrap;
-    padding-top: 25px;
-    padding-bottom: 25px;
-  }
-  .intro p {
-    flex: 1;
-    min-width: 240px;
-  }
-  .intro-star {
-    display: none;
   }
   .features-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -175,25 +149,6 @@
   .hero-bottom {
     font-size: 8px;
     letter-spacing: 1px;
-  }
-  .intro-inner {
-    min-height: auto;
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: 8px 14px;
-  }
-  .intro-icon {
-    width: 40px;
-    height: 40px;
-    grid-row: 1/3;
-  }
-  .intro h2 {
-    font-size: 19px;
-    white-space: normal;
-  }
-  .intro p {
-    min-width: 0;
-    font-size: 13px;
   }
   .section {
     padding: 70px 0;

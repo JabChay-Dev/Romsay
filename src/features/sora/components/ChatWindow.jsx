@@ -30,10 +30,7 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
         <span className="sora-avatar">
           <MessageCircleHeart size={20} aria-hidden="true" />
         </span>
-        <div>
-          <strong>Sora</strong>
-          <span>Your space to talk</span>
-        </div>
+        {onClose ? <strong>Sora</strong> : <h1>Sora AI</h1>}
         <button className="sora-clear" disabled={loading || !messages.length} onClick={clearChat}>
           Clear chat
         </button>
@@ -54,12 +51,8 @@ export default function ChatWindow({ messages, loading, error, sendMessage, clea
             <span className="sora-welcome-icon">
               <MessageCircleHeart size={31} strokeWidth={1.5} aria-hidden="true" />
             </span>
-            <p className="sora-welcome-eyebrow">WELCOME TO SORA</p>
-            <h2>A gentle place to begin.</h2>
-            <p>
-              Hi, I'm Sora. We can talk about how you're feeling, or I can help you find your way
-              around Romsay. What's on your mind?
-            </p>
+            <h2>What&rsquo;s on your mind?</h2>
+            <p>Write in Khmer or English.</p>
           </div>
         ) : (
           messages.map((message) => <ChatMessage key={message.id} message={message} />)

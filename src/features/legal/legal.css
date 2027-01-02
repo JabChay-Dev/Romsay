@@ -1,0 +1,87 @@
+.legal { max-width: 1080px; padding-block: 52px 88px; }
+.legal > header {
+  padding: clamp(28px, 4vw, 48px);
+  background: linear-gradient(115deg, #f9e6ed, #fff0e7 65%, #ede5f7);
+  border-radius: 24px;
+}
+.legal-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff9;
+  color: #994362;
+}
+.legal h1 {
+  margin: 16px 0 8px;
+  font-size: clamp(32px, 5vw, 60px);
+  letter-spacing: -.05em;
+}
+.legal header p { margin: 0; color: #68545e; font-size: 14px; }
+.legal-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 26%) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  margin-top: 48px;
+  align-items: start;
+}
+.legal nav {
+  position: sticky;
+  top: calc(var(--nav-height) + 24px);
+  max-height: calc(100dvh - var(--nav-height) - 48px);
+  overflow: auto;
+  padding: 6px;
+}
+.legal nav h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  margin: 0 0 12px;
+  color: #994362;
+}
+.legal nav a {
+  display: block;
+  padding: 9px 0;
+  font-size: 14px;
+  color: #64535b;
+}
+.legal nav a:hover, .legal-copy a:hover { color: #763149; text-decoration: underline; }
+.legal-copy { max-width: 70ch; overflow-wrap: anywhere; }
+.legal-copy section { scroll-margin-top: 22px; padding-bottom: 28px; }
+.legal-copy section + section, .legal-end { border-top: 1px solid #eedde3; padding-top: 28px; }
+.legal-copy h2 { font-size: clamp(20px, 2vw, 25px); letter-spacing: -.035em; margin: 0; }
+.legal-copy p { color: #5d4d54; line-height: 1.75; margin: 14px 0 0; }
+.legal-copy a, .auth-card .login-legal a, .sora-info a {
+  color: #913c59;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-end { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+.legal-end svg { vertical-align: middle; }
+.auth-card .login-legal { font-size: 13px; margin-top: 16px; }
+.legal nav button { display: none; }
+@media (max-width: 760px) {
+  .legal nav h2, .legal nav button[aria-expanded="false"] + div { display: none; }
+  .legal nav button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    font: inherit;
+    font-weight: 600;
+    color: #873d57;
+    background: #fcf0f3;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .legal nav button[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .legal { padding-block: 24px 56px; }
+  .legal-layout { display: block; margin-top: 24px; }
+  .legal nav { position: static; max-height: none; padding: 6px 0 24px; }
+  .legal nav a { padding: 10px 0; }
+  .legal-copy section { padding-bottom: 22px; }
+}
