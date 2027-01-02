@@ -1,7 +1,7 @@
 import BackHome from './BackHome';
 import HomeLink from './HomeLink';
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Menu, X } from 'lucide-react';
+import { Check, ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import usFlag from 'flag-icons/flags/1x1/us.svg';
 import khFlag from 'flag-icons/flags/1x1/kh.svg';
 
@@ -67,9 +67,23 @@ function LanguagePicker() {
 
 export default function Navbar({ showBack, hideLogin = false }) {
   const [open, setOpen] = useState(false);
-  const [signOutError, setSignOutError] = useState('');
-  const { user, loading, signOut } = useAuth();
-  async function handleSignOut() { try { await signOut(); } catch { setSignOutError('Could not sign out. Please try again.'); } }
+  const { user, loading } = useAuth();
+  const account = useRef(null);
+
+  useEffect(() => {
+    function dismiss(event) {
+      if (account.current?.open && !account.current.contains(event.target)) {
+        account.current.open = false;
+      }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, []);
+
   return (
     <header className="site-header">
       <div className="nav-wrap container">
@@ -83,8 +97,21 @@ export default function Navbar({ showBack, hideLogin = false }) {
         </nav>
         <div className="nav-actions">
           <LanguagePicker />
-          {!loading && (user ? <details className="account-menu"><summary>{user.user_metadata?.avatar_url && <img src={user.user_metadata.avatar_url} alt="" referrerPolicy="no-referrer" />}<span>{user.user_metadata?.full_name || user.email || 'Account'}</span></summary>
-            <div className="account-details"><strong>{user.user_metadata?.full_name || 'Your account'}</strong><div>{user.email}</div><button onClick={handleSignOut}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</div></details> : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
+          {!loading && (user ? (
+            <details className="account-menu" ref={account} onKeyDown={event => {
+              if (event.key === 'Escape' && account.current.open) {
+                account.current.open = false;
+                account.current.querySelector('summary').focus();
+              }
+            }}>
+              <summary>
+                <Avatar user={user} />
+                <span>{user.user_metadata?.full_name || user.email || 'Account'}</span>
+                <ChevronDown size={15} aria-hidden="true" />
+              </summary>
+              <AccountDetails user={user} />
+            </details>
+          ) : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
         </div>
         <button
           className="menu-toggle"
@@ -108,8 +135,44 @@ export default function Navbar({ showBack, hideLogin = false }) {
           </HomeLink>
         ))}
         <LanguagePicker />
-        {!loading && (user ? <><div>{user.user_metadata?.full_name || 'Your account'} · {user.email}</div><button onClick={handleSignOut}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</> : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
+        {!loading && (user ? <AccountDetails user={user} /> : !hideLogin && <a className="nav-login" href="/login">Login</a>)}
       </nav>
     </header>
+  );
+}
+
+function Avatar({ user }) {
+  const [failed, setFailed] = useState(false);
+  const url = user.user_metadata?.avatar_url;
+  return url && !failed ? (
+    <img className="account-avatar" src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+  ) : (
+    <b className="account-avatar" aria-hidden="true">
+      {(user.user_metadata?.full_name || user.email || 'A').charAt(0).toUpperCase()}
+    </b>
+  );
+}
+
+function AccountDetails({ user }) {
+  const { signOut } = useAuth();
+  const [error, setError] = useState(false);
+
+  return (
+    <div className="account-details">
+      <div className="account-identity">
+        <Avatar user={user} />
+        <div>
+          <strong>{user.user_metadata?.full_name || 'Your account'}</strong>
+          <div>{user.email}</div>
+        </div>
+      </div>
+      <button type="button" onClick={async () => {
+        setError(false);
+        try { await signOut(); } catch { setError(true); }
+      }}>
+        <LogOut size={17} aria-hidden="true" /> Sign out
+      </button>
+      {error && <p role="alert">Could not sign out. Please try again.</p>}
+    </div>
   );
 }
