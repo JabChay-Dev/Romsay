@@ -1,3 +1,4 @@
+import SoraWidget from '../sora/components/SoraWidget';
 import Hero from './components/Hero';
 import Intro from './components/Intro';
 import Features from './components/Features';
@@ -14,6 +15,7 @@ export default function HomePage() {
       <Reminder />
       <HowItWorks />
       <SupportBanner />
+      <SoraWidget />
     </>
   );
 }

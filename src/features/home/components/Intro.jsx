@@ -1,19 +1,26 @@
-import { Heart } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import letter from './letter.svg';
 
 export default function Intro() {
   return (
-    <section className="intro" id="about">
+    <section className="intro" id="about" aria-labelledby="about-title">
       <div className="container intro-inner">
-        <div className="intro-icon">
-          <Heart size={20} fill="currentColor" />
+        <div>
+          <p className="intro-label">About Romsay</p>
+          <h2 id="about-title">
+            It’s okay to <em>not feel okay.</em>
+          </h2>
+          <p className="intro-copy">
+            Romsay helps young people in Cambodia talk through difficult days.
+            Chat with Sora, our AI companion, in Khmer or English, or find a mental health
+            professional who speaks your language.
+          </p>
+          <div className="intro-links">
+            <a href="/sora">Talk to Sora <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a href="/support">Find support <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
         </div>
-        <h2>
-          It’s okay to <em>not feel okay.</em>
-        </h2>
-        <p>Romsay is here to make emotional well-being feel a little easier to talk about.</p>
-        <span className="intro-star" aria-hidden="true">
-          ✽
-        </span>
+        <img className="intro-art" src={letter} width="420" height="260" alt="" />
       </div>
     </section>
   );

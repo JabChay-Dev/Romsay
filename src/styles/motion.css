@@ -1,0 +1,75 @@
+/* Translate independently so card hover transforms and illustration rotations still work. */
+@keyframes romsay-rise {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes romsay-unfold {
+  from { opacity: 0; translate: 0 -5px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes romsay-settle {
+  from { opacity: .4; scale: .965; }
+  to { opacity: 1; scale: 1; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root { --motion-ease: cubic-bezier(.2, .7, .25, 1); }
+
+  .motion-pending:not(:focus-within) { opacity: 0; }
+  .motion-enter,
+  .hero-copy > *,
+  .login-landscape > div,
+  .auth-card,
+  .directory > :is(.dir-row:first-of-type, h1, p:first-of-type),
+  .filters,
+  .sora-guest,
+  .sora-page .sora-chat {
+    animation: romsay-rise 480ms var(--motion-ease) backwards;
+  }
+  .hero-copy h1 { animation-delay: 55ms; }
+  .hero-description { animation-delay: 105ms; }
+  .hero-copy .button-row { animation-delay: 150ms; }
+  .hero-copy .trust { animation-delay: 190ms; }
+  .hero-art { animation: romsay-settle 650ms var(--motion-ease); }
+
+  .filters, .sora-guest, .sora-page .sora-chat { animation-delay: 70ms; }
+  .provider, .sora-message-row:last-child, .auth-error {
+    animation: romsay-rise 260ms var(--motion-ease);
+  }
+  .language-options, .filter-menu, .account-details, .mobile-nav.is-open,
+  .provider-dialog[open], #sora-panel:not([hidden]) {
+    transform-origin: top center;
+    animation: romsay-unfold 190ms var(--motion-ease);
+  }
+  #sora-panel:not([hidden]) { transform-origin: bottom right; }
+
+  .language button > svg {
+    transition: transform 200ms var(--motion-ease);
+  }
+  .brand-mark, .button svg, .back-home svg, .card-arrow svg, .intro-links svg {
+    transition: translate 220ms var(--motion-ease), rotate 320ms var(--motion-ease);
+  }
+  .language button, .auth-button, .sora-launch, .button, .nav-login {
+    transition: background-color 180ms, border-color 180ms, color 180ms,
+      transform 200ms var(--motion-ease), scale 150ms var(--motion-ease);
+  }
+  :is(.button, .auth-button, .sora-launch, .language button):not(:disabled):active {
+    scale: .97;
+  }
+  :is(.motion-pending, .motion-enter, .hero-copy > *, .auth-card):focus-within {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 851px) {
+  :is(.feature-card, .step).motion-enter:nth-child(2) { animation-delay: 55ms; }
+  :is(.feature-card, .step).motion-enter:nth-child(3) { animation-delay: 110ms; }
+  .feature-card.motion-enter:nth-child(4) { animation-delay: 165ms; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .brand:hover .brand-mark { rotate: 45deg; }
+  a.feature-card:hover .card-arrow svg, .intro-links a:hover svg { translate: 3px -3px; }
+  .back-home:hover svg { translate: -3px 0; }
+  .hero-copy .button:first-child:hover svg { translate: 2px -2px; }
+}

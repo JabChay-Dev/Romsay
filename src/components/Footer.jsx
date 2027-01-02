@@ -21,8 +21,8 @@ export default function Footer() {
           <div className="footer-links">
             <h3>SUPPORT</h3>
             <a href="/support">Find Support</a>
-            <span>Privacy & Safety</span>
-            <span>Contact</span>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
           </div>
           <div className="footer-signoff">
             <span>TAKE GOOD CARE</span>

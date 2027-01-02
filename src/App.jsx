@@ -1,43 +1,45 @@
-import { lazy, Suspense } from 'react';
+import usePageNavigation from './components/usePageNavigation';
+import useSectionMotion from './components/useSectionMotion';
 import { useHomeSection } from './components/HomeLink';
 import Navbar from './components/Navbar';
+import LegalPage from './features/legal/LegalPage';
 import HomePage from './features/home/HomePage';
 import Footer from './components/Footer';
 import LoginPage from './auth/LoginPage';
 import AuthCallback from './auth/AuthCallback';
-import ProtectedRoute from './auth/ProtectedRoute';
-
-const SoraWidget = lazy(() => import('./features/sora/components/SoraWidget'));
-const SoraPage = lazy(() => import('./features/sora/pages/SoraPage'));
-const SupportDirectory = lazy(() => import('./features/support/SupportDirectory'));
+import SoraPage from './features/sora/pages/SoraPage';
+import SupportDirectory from './features/support/SupportDirectory';
 
 export default function App() {
-  const path = window.location.pathname.replace(/\/$/, '');
-  if (path === '/login') return <LoginPage />;
+  const path = usePageNavigation();
+  if (path === '/login') {
+    return (
+      <>
+        <Navbar showBack hideLogin />
+        <LoginPage />
+      </>
+    );
+  }
   if (path === '/auth/callback') return <AuthCallback />;
-  if (path === '') return <AppContent path={path} />;
-  return <ProtectedRoute><AppContent path={path} /></ProtectedRoute>;
+  return <AppContent key={path} path={path} />;
 }
+
+const routes = {
+  '/sora': SoraPage,
+  '/support': SupportDirectory,
+  '/terms': LegalPage,
+  '/privacy': LegalPage,
+};
 
 function AppContent({ path }) {
   useHomeSection();
-  const isSora = path === '/sora';
-  const Page = isSora ? SoraPage : path === '/support' ? SupportDirectory : HomePage;
-  const loading = isSora ? 'Loading Sora…' : 'Loading support directory…';
+  useSectionMotion();
+  const Page = routes[path] || HomePage;
   return (
     <>
-      <Navbar />
-      <main>
-        <Suspense fallback={<p role="status">{loading}</p>}>
-          <Page />
-        </Suspense>
-      </main>
+      <Navbar showBack={Page !== HomePage} />
+      <main><Page path={path} /></main>
       <Footer />
-      {path === '' && (
-        <Suspense fallback={null}>
-          <SoraWidget />
-        </Suspense>
-      )}
     </>
   );
 }

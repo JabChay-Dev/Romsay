@@ -48,7 +48,7 @@ Open [localhost:5173](http://localhost:5173/) or the address Vite prints in your
 </details>
 
 <details>
-<summary><strong>Enable Sora with Flask and Google Gemini</strong></summary>
+<summary><strong>Enable Sora chat with Flask</strong></summary>
 
 Open a second terminal in the repository root. Use Python 3.11 or newer to create a virtual environment.
 
@@ -100,7 +100,7 @@ The [homepage](https://romsay.vercel.app/#features) previews two planned tools. 
 | [src/features/sora](src/features/sora) | Chat page and widget, session state, streaming client and local link buttons |
 | [src/features/support](src/features/support) | Directory UI, public catalog, search and expiry rules |
 | [backend/app.py](backend/app.py) | Flask application, CORS, request limits and health check |
-| [backend/sora](backend/sora) | Chat endpoint, scope checks, language handling, prompts and Gemini client |
+| [backend/sora](backend/sora) | Chat endpoint, scope checks, language handling, prompts and Sora chat client |
 | [public](public) | Favicon, social preview, search verification and crawler files |
 
 When features change, update [Sora’s website guide](backend/sora/website.py). Keep returned page keys aligned with the local destinations in [ChatMessage.jsx](src/features/sora/components/ChatMessage.jsx). See [directory maintenance](docs/find-professional-support.md) before changing provider data.
@@ -141,12 +141,12 @@ python -m unittest discover -s tests
 python -X utf8 -m scripts.evaluate_sora
 ```
 
-The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock Gemini. The evaluation command prints 50 synthetic cases offline. To evaluate an authorized deployment, set `SORA_EVAL_TOKEN` in your environment to a valid Supabase access token and append `--url <your-authorized-backend-url> --limit 5`; this uses API quota. Never share the token in chat or source files. See [the evaluation plan](docs/SORA_EVALUATION.md) for language, relevance, repetition and safety review. Automated flags cover only a few checks.
+The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock the AI service. The evaluation command prints 50 synthetic cases offline. To evaluate an authorized deployment, set `SORA_EVAL_TOKEN` in your environment to a valid Supabase access token and append `--url <your-authorized-backend-url> --limit 5`; this uses API quota. Never share the token in chat or source files. See [the evaluation plan](docs/SORA_EVALUATION.md) for language, relevance, repetition and safety review. Automated flags cover only a few checks.
 
 </details>
 
 ## Privacy and safety
 
-Sora sends up to 19 recent messages and selected excerpts from earlier user messages to Google Gemini. Minimizing the chat keeps it open on the current page. **Clear chat** permanently deletes the current user’s saved conversation messages after confirmation; refreshing retains them. Avoid sharing sensitive details.
+Sora sends up to 19 recent messages and selected excerpts from earlier user messages to an external AI service for processing. Minimizing the chat keeps it open on the current page. **Clear chat** permanently deletes the current user’s saved conversation messages after confirmation; refreshing retains them. Avoid sharing sensitive details.
 
 Directory searches and filters stay in the browser. Each listing shows when its public contact information was checked. Confirm fees and availability directly with the provider.

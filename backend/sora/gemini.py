@@ -57,11 +57,11 @@ def select_model(client, requested=""):
         found = next((m for m in models if _model_name(m.name) == _model_name(requested)), None)
         if not found:
             raise SoraConfigurationError(
-                "The configured Gemini Flash model is unavailable for this API key."
+                "Sora is temporarily unavailable. Please try again later."
             )
         return found.name
     if not models:
-        raise SoraConfigurationError("No Gemini Flash model is available for this API key.")
+        raise SoraConfigurationError("Sora is temporarily unavailable. Please try again later.")
     return max(models, key=_sort_key).name
 
 
